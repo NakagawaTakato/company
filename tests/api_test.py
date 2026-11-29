@@ -239,6 +239,8 @@ def test_public(c: Client) -> None:
     check("エラー文が日本語", errors.get("phone", "").startswith("電話番号の形式"), errors)
     status, body = contact(c)
     check("正しい内容は 201", status == 201 and body == {"ok": True}, (status, body))
+    status, body = contact(c, topics=["python_react_fastapi", "game"])
+    check("ゲーム制作も選べる（複数選択）", status == 201, (status, body))
     status, body = contact(c, name="=HYPERLINK(\"x\")", age="")
     check("年齢なしでも送信できる", status == 201, (status, body))
     status, body = contact(c, name="ボット", website="http://spam")
