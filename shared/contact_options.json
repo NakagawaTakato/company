@@ -3,6 +3,10 @@
     {
       "value": "python_react_fastapi",
       "label": "Python(React/FastAPI)"
+    },
+    {
+      "value": "game",
+      "label": "Unity(C#)ご相談から"
     }
   ],
   "initial_payments": [
