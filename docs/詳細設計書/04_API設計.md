@@ -136,7 +136,7 @@
 | API-39 | POST | `/api/admin/mail/outlook/poll` | Outlook のサインインが終わったか確認する | 必要 |
 | API-40 | POST | `/api/admin/mail/outlook/logout` | Outlook のサインインを解除する | 必要 |
 | API-41 | − | （欠番） | SMTP の設定の保存。SMTP をやめたため削除 | − |
-| API-42 | PUT | `/api/admin/mail/notifications` | 新着通知・自動返信の設定を保存する | 必要 |
+| API-42 | PUT | `/api/admin/mail/notifications` | 新着通知・ログイン通知・自動返信の設定を保存する | 必要 |
 | API-43 | POST | `/api/admin/mail/test` | テストメールを送る | 必要 |
 | API-44 | GET | `/api/admin/mail/outbox` | 送信履歴 | 必要 |
 | API-45 | POST | `/api/admin/mail/outbox/{id}/retry` | 送れなかったメールを送り直す | 必要 |
@@ -254,7 +254,7 @@ Inquiry の項目に、次を加えたものです。
 | --- | --- |
 | ready / reason | Outlook で送れるか / 送れないときの理由（[06](06_処理設計.md) 4.3） |
 | outlook | `configured`（`.env` に `MICROSOFT_CLIENT_ID` があるか）、`signed_in`（トークンのファイルがあるか）、`tenant`、`from_address`（`.env` の `MAIL_FROM_ADDRESS`、なければ事業者情報のメール） |
-| notifications | `admin_notify, admin_to, auto_reply, auto_reply_subject, auto_reply_body, site_url` |
+| notifications | `admin_notify, admin_to, login_notify, auto_reply, auto_reply_subject, auto_reply_body, site_url` |
 | business_email | 事業者情報のメール |
 
 ### Retention（自動削除の設定）
@@ -371,6 +371,7 @@ Inquiry の項目に、次を加えたものです。
 5. 成功・失敗にかかわらず、ログイン履歴に記録する（メール・結果・IP・User-Agent）。
 6. 失敗なら 401「メールアドレスまたはパスワードが正しくありません。」
 7. 成功なら、セッションを作って Cookie を発行する（その IP とメールアドレスの、それより前の失敗は数えなくなる）。
+8. 設定「ログイン通知」がオンなら、ログイン通知を送信履歴に登録し、応答を返したあとで送る（[06](06_処理設計.md) 4.10）。送れなくてもログインは成功のまま。
 
 #### API-07 POST `/api/admin/logout`（ログアウトする）
 
@@ -598,12 +599,13 @@ Cookie があれば、そのセッションを削除します。応答 200 `{"ok
 
 トークンのファイル（`data/microsoft-oauth.json`）を削除します。応答 200: MailSettings。操作の記録「Outlook のサインインを解除」。
 
-#### API-42 PUT `/api/admin/mail/notifications`（新着通知・自動返信の設定を保存する）
+#### API-42 PUT `/api/admin/mail/notifications`（新着通知・ログイン通知・自動返信の設定を保存する）
 
 | 項目 | 型 | チェック |
 | --- | --- | --- |
 | admin_notify | 真偽 | 新着通知を送るか |
 | admin_to | 文字列の配列 | 5個まで。空は除き、それぞれメールの形式。空なら事業者情報のメールに送る |
+| login_notify | 真偽 | ログイン通知を送るか（省略時はオン） |
 | auto_reply | 真偽 | 自動返信を送るか |
 | auto_reply_subject | 文字列 | 1〜200文字 |
 | auto_reply_body | 文字列 | 1〜10000文字 |

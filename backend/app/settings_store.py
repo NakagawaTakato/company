@@ -45,6 +45,7 @@ DEFAULTS: dict[str, Any] = {
     "notifications": {
         "admin_notify": True,
         "admin_to": [],  # 空のときは事業者情報のメールアドレスに送ります
+        "login_notify": True,  # 管理画面にログインしたら、通知の送り先にメールで知らせます
         "auto_reply": True,
         "auto_reply_subject": DEFAULT_AUTO_REPLY_SUBJECT,
         "auto_reply_body": DEFAULT_AUTO_REPLY_BODY,

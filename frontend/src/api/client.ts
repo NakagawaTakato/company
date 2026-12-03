@@ -246,6 +246,7 @@ export type Contract = ContractInput & { id: number; status: string; created_at:
 export type Notifications = {
   admin_notify: boolean
   admin_to: string[]
+  login_notify: boolean
   auto_reply: boolean
   auto_reply_subject: string
   auto_reply_body: string

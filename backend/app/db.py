@@ -87,7 +87,7 @@ MIGRATIONS: list[str] = [
     CREATE TABLE mail_outbox (
         id         INTEGER PRIMARY KEY AUTOINCREMENT,
         inquiry_id INTEGER REFERENCES inquiries (id) ON DELETE SET NULL,
-        kind       TEXT NOT NULL,                      -- admin_notify / auto_reply / reply / test
+        kind       TEXT NOT NULL,                      -- admin_notify / login_notify / auto_reply / reply / test
         to_addr    TEXT NOT NULL,
         subject    TEXT NOT NULL,
         body       TEXT NOT NULL,

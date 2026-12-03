@@ -1,4 +1,4 @@
-"""メール送信（新着通知・自動返信・管理画面からの返信・テスト送信）。
+"""メール送信（新着通知・ログイン通知・自動返信・管理画面からの返信・テスト送信）。
 
 送信は Outlook（Microsoft Graph）だけを使います。.env の MICROSOFT_CLIENT_ID を設定し、
 管理画面の「メール」で Outlook にサインインすると送れるようになります。
@@ -118,7 +118,7 @@ def deliver(conn: sqlite3.Connection, outbox_id: int) -> tuple[bool, str]:
 
 
 def deliver_in_background(database_path: Path, outbox_ids: list[int]) -> None:
-    """お問い合わせの受付後に、裏で送信します（BackgroundTasks から呼びます）。"""
+    """お問い合わせの受付後・ログイン後に、裏で送信します（BackgroundTasks から呼びます）。"""
     conn = db.connect(database_path)
     try:
         for outbox_id in outbox_ids:
@@ -184,6 +184,37 @@ def admin_notification(item: dict[str, Any], options: dict[str, Any], site_url: 
     return f"【お問い合わせ】{item['name']} 様", body
 
 
+def _admin_recipients(conn: sqlite3.Connection, notify: dict[str, Any]) -> list[str]:
+    """管理者あての通知の送り先（空のときは事業者情報のメールアドレス）。"""
+    return [a for a in notify["admin_to"] if a] or [settings_store.business(conn)["email"]]
+
+
+def login_notification(email: str, ip: str, user_agent: str, site_url: str) -> tuple[str, str]:
+    """ログイン通知の件名と本文。"""
+    now = datetime.now(JST)
+    body = "\n".join([
+        "管理画面にログインしました。",
+        "心当たりがない場合は、すぐにパスワードを変更してください。",
+        "",
+        "■ ログインしたアカウント", email, "",
+        "■ 日時", f"{now.year}年{now.month}月{now.day}日 {now:%H:%M}", "",
+        "■ IP アドレス", ip or "(不明)", "",
+        "■ ブラウザ", one_line(user_agent)[:300] or "(不明)", "",
+        f"パスワードの変更: {site_url.rstrip('/')}/admin/account",
+        "",
+    ])
+    return f"【ログイン通知】管理画面にログインしました（{now:%m/%d %H:%M}）", body
+
+
+def queue_login_mails(conn: sqlite3.Connection, email: str, ip: str, user_agent: str) -> list[int]:
+    """ログイン通知を送信履歴に登録します（設定で切っているときは何もしません）。"""
+    notify = settings_store.get_setting(conn, "notifications")
+    if not notify["login_notify"]:
+        return []
+    subject, body = login_notification(email, ip, user_agent, notify["site_url"])
+    return [record(conn, "login_notify", to, subject, body) for to in _admin_recipients(conn, notify)]
+
+
 def queue_new_inquiry_mails(
     conn: sqlite3.Connection, item: dict[str, Any], options: dict[str, Any]
 ) -> list[int]:
@@ -193,9 +224,8 @@ def queue_new_inquiry_mails(
     ids: list[int] = []
 
     if notify["admin_notify"]:
-        recipients = [a for a in notify["admin_to"] if a] or [values["business_email"]]
         subject, body = admin_notification(item, options, notify["site_url"])
-        for to in recipients:
+        for to in _admin_recipients(conn, notify):
             # 返信先をお客さまにしておくと、通知メールにそのまま返信できます
             ids.append(record(conn, "admin_notify", to, subject, body, item["id"], reply_to=item["email"]))
 

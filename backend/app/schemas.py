@@ -160,6 +160,7 @@ class ThemeUpdate(Model):
 class NotificationsUpdate(Model):
     admin_notify: bool
     admin_to: list[str] = Field(default_factory=list, max_length=5)
+    login_notify: bool = True
     auto_reply: bool
     auto_reply_subject: str = Field(min_length=1, max_length=200)
     auto_reply_body: str = Field(min_length=1, max_length=10000)

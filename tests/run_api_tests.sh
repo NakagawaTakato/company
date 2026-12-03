@@ -33,7 +33,7 @@ trap cleanup EXIT
 export BLUETAB_ROOT="$ROOT"
 export DATABASE_PATH="$TMP_DIR/test.db"
 export BLUETAB_CONTACT_LIMIT=1000   # テストでは問い合わせを何度も送るため、回数制限を緩めます
-export BLUETAB_LOGIN_DAILY_LIMIT=1000   # テストでは何度もログインするため、1日のログイン回数の上限を緩めます
+export BLUETAB_LOGIN_DAILY_LIMIT=0   # テストでは何度もログインするため、1日のログイン回数の制限をなくします（0 = 制限なし）
 export ADMIN_EMAIL="admin@example.com"
 # Outlook 送信は、テスト用の偽の Microsoft サーバー（api_test.py が起動）に向けます（本物にはつなぎません）
 FAKE_MICROSOFT_PORT=18999

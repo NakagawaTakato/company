@@ -1715,7 +1715,7 @@ a:hover { text-decoration-thickness: 2px; }
 <tr>
 <td>通知・自動返信</td>
 <td><code>notify</code></td>
-<td>新着通知と自動返信の設定</td>
+<td>新着通知・ログイン通知と自動返信の設定</td>
 </tr>
 <tr>
 <td>返信テンプレート</td>
@@ -1803,10 +1803,18 @@ a:hover { text-decoration-thickness: 2px; }
 <td>チェック</td>
 <td>−</td>
 <td></td>
-<td>新着通知</td>
+<td>新着通知。枠の見出しは「新着通知・ログイン通知（管理者あて）」</td>
 </tr>
 <tr>
 <td>2</td>
+<td>管理画面にログインしたら、メールで知らせる（心当たりのないログインに気づけます）</td>
+<td>チェック</td>
+<td>−</td>
+<td></td>
+<td>ログイン通知（初期値オン）。送り先は No.3 と同じ</td>
+</tr>
+<tr>
+<td>3</td>
 <td>通知の送り先</td>
 <td>複数行（1行に1つ。カンマでも区切れる）</td>
 <td>−</td>
@@ -1814,7 +1822,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>空欄なら事業者情報のメール</td>
 </tr>
 <tr>
-<td>3</td>
+<td>4</td>
 <td>サイトの URL</td>
 <td>テキスト</td>
 <td>○</td>
@@ -1822,7 +1830,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>通知メールの管理画面へのリンクに使う。公開したら公開サイトの URL に変える</td>
 </tr>
 <tr>
-<td>4</td>
+<td>5</td>
 <td>お問い合わせを受け付けたことを、お客さまにメールで知らせる</td>
 <td>チェック</td>
 <td>−</td>
@@ -1830,7 +1838,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>自動返信</td>
 </tr>
 <tr>
-<td>5</td>
+<td>6</td>
 <td>件名</td>
 <td>テキスト</td>
 <td>○</td>
@@ -1838,7 +1846,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td></td>
 </tr>
 <tr>
-<td>6</td>
+<td>7</td>
 <td>本文</td>
 <td>複数行</td>
 <td>○</td>
@@ -1846,7 +1854,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td></td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td>差し込みできる項目</td>
 <td>開閉できる説明</td>
 <td></td>
@@ -1892,7 +1900,7 @@ a:hover { text-decoration-thickness: 2px; }
 <tbody><tr>
 <td>1</td>
 <td>一覧の表</td>
-<td>日時 / 種類（新着通知・自動返信・返信・テスト。お問い合わせのメールは「{名前} 様」のリンク → A-04）/ 宛先 / 件名（エラーがあれば下に赤で）/ 状態（送信中・送信済み・失敗・未送信）/ 操作</td>
+<td>日時 / 種類（新着通知・ログイン通知・自動返信・返信・テスト。お問い合わせのメールは「{名前} 様」のリンク → A-04）/ 宛先 / 件名（エラーがあれば下に赤で）/ 状態（送信中・送信済み・失敗・未送信）/ 操作</td>
 </tr>
 <tr>
 <td>2</td>

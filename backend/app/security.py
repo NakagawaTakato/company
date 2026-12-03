@@ -10,7 +10,6 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import os
 import secrets
 import sqlite3
 import threading
@@ -19,6 +18,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 
 from . import settings_store
+from .config import env
 from .db import utc_now_iso
 
 SESSION_COOKIE = "bt_admin_session"
@@ -193,8 +193,21 @@ LOGIN_LIMITS = (
 )
 
 
-# 同じメールアドレスで1日（日本時間の0時から）に成功できるログインの回数（テストでは BLUETAB_LOGIN_DAILY_LIMIT で変えます）
-LOGIN_DAILY_SUCCESS_LIMIT = int(os.environ.get("BLUETAB_LOGIN_DAILY_LIMIT", "10"))
+# 同じメールアドレスで1日（日本時間の0時から）に成功できるログインの回数。
+# 環境変数か .env の BLUETAB_LOGIN_DAILY_LIMIT で変えられます（0 なら制限なし。テスト用で、本番では書きません）。
+LOGIN_DAILY_DEFAULT = 10
+
+
+def _daily_limit() -> int:
+    raw = env("BLUETAB_LOGIN_DAILY_LIMIT").strip()
+    try:
+        value = int(raw) if raw else LOGIN_DAILY_DEFAULT
+    except ValueError:
+        return LOGIN_DAILY_DEFAULT  # 数字でないときは、本番と同じ上限にします
+    return value if value >= 0 else LOGIN_DAILY_DEFAULT
+
+
+LOGIN_DAILY_SUCCESS_LIMIT = _daily_limit()
 JST = timezone(timedelta(hours=9))
 
 LOGIN_TOO_MANY_FAILURES = "ログインの試行回数が多すぎます。しばらくしてからお試しください。"
@@ -205,17 +218,18 @@ def login_blocked(conn: sqlite3.Connection, ip: str, email: str) -> str | None:
     """ログインさせないときは、その理由のメッセージを返します（このときは、パスワードが正しくてもログインさせません）。
 
     - 失敗の回数が LOGIN_LIMITS の上限に達しているとき
-    - そのメールアドレスで、今日（日本時間）すでに LOGIN_DAILY_SUCCESS_LIMIT 回ログインに成功しているとき
+    - そのメールアドレスで、今日（日本時間）すでに LOGIN_DAILY_SUCCESS_LIMIT 回ログインに成功しているとき（0 なら数えない）
     """
     values = {"ip": ip[:64], "email": _history_email(email)}
     now = datetime.now(timezone.utc)
     today_start = now.astimezone(JST).replace(hour=0, minute=0, second=0, microsecond=0)
-    successes = conn.execute(
-        "SELECT COUNT(*) FROM login_history WHERE email = ? AND success = 1 AND created_at >= ?",
-        (values["email"], today_start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
-    ).fetchone()[0]
-    if successes >= LOGIN_DAILY_SUCCESS_LIMIT:
-        return LOGIN_DAILY_LIMIT_REACHED
+    if LOGIN_DAILY_SUCCESS_LIMIT:
+        successes = conn.execute(
+            "SELECT COUNT(*) FROM login_history WHERE email = ? AND success = 1 AND created_at >= ?",
+            (values["email"], today_start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
+        ).fetchone()[0]
+        if successes >= LOGIN_DAILY_SUCCESS_LIMIT:
+            return LOGIN_DAILY_LIMIT_REACHED
     for column, max_failures, seconds in LOGIN_LIMITS:
         since = (now - timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
         failures = conn.execute(

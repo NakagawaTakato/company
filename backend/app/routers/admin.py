@@ -6,7 +6,7 @@ import sqlite3
 from datetime import date, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from fastapi.responses import JSONResponse, Response
 
 from .. import audit, billing, inquiries, mailer, schemas, security
@@ -78,7 +78,9 @@ def _get_or_404(conn: sqlite3.Connection, raw_id: str) -> dict[str, Any]:
     openapi_extra=schemas.json_body(schemas.LoginRequest),
     summary="ログインする（Cookie が発行されます）",
 )
-async def login(request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> JSONResponse:
+async def login(
+    request: Request, background: BackgroundTasks, conn: sqlite3.Connection = Depends(get_conn)
+) -> JSONResponse:
     ip = client_ip(request)
     payload = await read_json(request)
     email = payload.get("email") if isinstance(payload.get("email"), str) else ""
@@ -98,6 +100,10 @@ async def login(request: Request, conn: sqlite3.Connection = Depends(get_conn)) 
         raise ApiError(401, "メールアドレスまたはパスワードが正しくありません。")
 
     token = security.create_session(conn, admin["id"])
+    # ログインしたことをメールで知らせます（送信は裏で行うので、Outlook が遅くてもログインは待たせません）
+    outbox_ids = mailer.queue_login_mails(conn, admin["email"], ip, user_agent)
+    if outbox_ids:
+        background.add_task(mailer.deliver_in_background, settings.database_path, outbox_ids)
     response = JSONResponse({"email": admin["email"]})
     response.set_cookie(
         security.SESSION_COOKIE,

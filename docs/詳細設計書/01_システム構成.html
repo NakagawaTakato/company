@@ -483,7 +483,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td><code>mailer.py</code></td>
-<td>メール送信。送れる状態かの判定、送信履歴への登録・送信（Outlook）・結果の記録、新着通知と自動返信の本文、差し込み項目の置き換え</td>
+<td>メール送信。送れる状態かの判定、送信履歴への登録・送信（Outlook）・結果の記録、新着通知・ログイン通知・自動返信の本文、差し込み項目の置き換え</td>
 </tr>
 <tr>
 <td><code>outlook.py</code></td>
@@ -691,9 +691,9 @@ a:hover { text-decoration-thickness: 2px; }
 <td>設定で有効にしたときだけ、古いお問い合わせを削除する（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 11章）</td>
 </tr>
 <tr>
-<td>メール送信（お問い合わせの受付後）</td>
-<td>お問い合わせの応答を返したあと</td>
-<td>新着通知・自動返信を順番に送る（FastAPI の BackgroundTasks）</td>
+<td>メール送信（お問い合わせの受付後・ログイン後）</td>
+<td>お問い合わせ・ログインの応答を返したあと</td>
+<td>新着通知・自動返信・ログイン通知を順番に送る（FastAPI の BackgroundTasks）</td>
 </tr>
 <tr>
 <td>メール送信（返信・テスト・送り直し）</td>
