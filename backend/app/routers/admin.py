@@ -85,9 +85,11 @@ async def login(request: Request, conn: sqlite3.Connection = Depends(get_conn)) 
     password = payload.get("password") if isinstance(payload.get("password"), str) else ""
     if not email.strip() or not password:
         raise ApiError(422, "メールアドレスとパスワードを入力してください。")
-    # 失敗が多すぎる IP・メールアドレスは、パスワードを確かめずに断ります（失敗の数え方は security.LOGIN_LIMITS）
-    if security.login_blocked(conn, ip, email):
-        raise ApiError(429, "ログインの試行回数が多すぎます。しばらくしてからお試しください。")
+    # 失敗が多すぎる IP・メールアドレスと、今日の成功の回数が上限に達したメールアドレスは、パスワードを確かめずに断ります
+    # （数え方は security.LOGIN_LIMITS・security.LOGIN_DAILY_SUCCESS_LIMIT）
+    blocked = security.login_blocked(conn, ip, email)
+    if blocked:
+        raise ApiError(429, blocked)
 
     user_agent = request.headers.get("user-agent", "")
     admin = security.authenticate(conn, email, password)

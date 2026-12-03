@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import os
 import secrets
 import sqlite3
 import threading
@@ -192,10 +193,29 @@ LOGIN_LIMITS = (
 )
 
 
-def login_blocked(conn: sqlite3.Connection, ip: str, email: str) -> bool:
-    """失敗の回数が上限に達していれば True（このときは、パスワードが正しくてもログインさせません）。"""
+# 同じメールアドレスで1日（日本時間の0時から）に成功できるログインの回数（テストでは BLUETAB_LOGIN_DAILY_LIMIT で変えます）
+LOGIN_DAILY_SUCCESS_LIMIT = int(os.environ.get("BLUETAB_LOGIN_DAILY_LIMIT", "10"))
+JST = timezone(timedelta(hours=9))
+
+LOGIN_TOO_MANY_FAILURES = "ログインの試行回数が多すぎます。しばらくしてからお試しください。"
+LOGIN_DAILY_LIMIT_REACHED = "本日のログイン回数の上限に達しました。明日（0時以降）にもう一度お試しください。"
+
+
+def login_blocked(conn: sqlite3.Connection, ip: str, email: str) -> str | None:
+    """ログインさせないときは、その理由のメッセージを返します（このときは、パスワードが正しくてもログインさせません）。
+
+    - 失敗の回数が LOGIN_LIMITS の上限に達しているとき
+    - そのメールアドレスで、今日（日本時間）すでに LOGIN_DAILY_SUCCESS_LIMIT 回ログインに成功しているとき
+    """
     values = {"ip": ip[:64], "email": _history_email(email)}
     now = datetime.now(timezone.utc)
+    today_start = now.astimezone(JST).replace(hour=0, minute=0, second=0, microsecond=0)
+    successes = conn.execute(
+        "SELECT COUNT(*) FROM login_history WHERE email = ? AND success = 1 AND created_at >= ?",
+        (values["email"], today_start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
+    ).fetchone()[0]
+    if successes >= LOGIN_DAILY_SUCCESS_LIMIT:
+        return LOGIN_DAILY_LIMIT_REACHED
     for column, max_failures, seconds in LOGIN_LIMITS:
         since = (now - timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
         failures = conn.execute(
@@ -204,8 +224,8 @@ def login_blocked(conn: sqlite3.Connection, ip: str, email: str) -> bool:
             (values[column], since, values[column]),
         ).fetchone()[0]
         if failures >= max_failures:
-            return True
-    return False
+            return LOGIN_TOO_MANY_FAILURES
+    return None
 
 
 # ------------------------------------------------------------------ 試行回数の制限

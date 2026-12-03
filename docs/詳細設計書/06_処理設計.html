@@ -764,7 +764,7 @@ TEL: {business_phone}
 <li><code>ADMIN_EMAIL</code> を変えると、新しいメールアドレスの管理者が作られ、古い管理者（とそのセッション）は削除されます。</li>
 </ul>
 <h2 id="sec-25">7. 試行回数の制限（<code>security.login_blocked</code>・<code>security.RateLimiter</code>）</h2>
-<p>どちらも、一定時間内の回数を数えます（スライディングウィンドウ）。ログインは、ログイン履歴（<code>login_history</code>）の失敗を、接続元の IP アドレスとメールアドレスごとに数えます（<code>security.login_blocked</code>）。データベースに残るので、API を再起動しても0に戻りません。上限に達すると、パスワードが正しくても 429 になります。お問い合わせは、接続元の IP アドレスごとの回数を API のメモリにだけ持つので（<code>security.RateLimiter</code>）、API を再起動すると0に戻ります。</p>
+<p>どちらも、一定時間内の回数を数えます（スライディングウィンドウ）。ログインは、ログイン履歴（<code>login_history</code>）の失敗を、接続元の IP アドレスとメールアドレスごとに数えます（<code>security.login_blocked</code>）。データベースに残るので、API を再起動しても0に戻りません。ログインは、成功した回数もメールアドレスごとに数え、日本時間の0時からの成功が上限に達すると、次の日までログインできません（ログイン中のセッションはそのまま使える）。上限に達すると、パスワードが正しくても 429 になります。お問い合わせは、接続元の IP アドレスごとの回数を API のメモリにだけ持つので（<code>security.RateLimiter</code>）、API を再起動すると0に戻ります。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -779,6 +779,12 @@ TEL: {business_phone}
 <td>同じ IP から15分に5回・24時間に10回、同じメールアドレスへ1時間に10回</td>
 <td>失敗したログイン（未入力の 422 と、429 で断ったものは数えない）</td>
 <td>ログインに成功したとき（その IP とメールアドレスの、それより前の失敗は数えない）</td>
+</tr>
+<tr>
+<td>ログインの成功</td>
+<td>同じメールアドレスで1日10回（環境変数 <code>BLUETAB_LOGIN_DAILY_LIMIT</code> で変えられる。テストでは1000）</td>
+<td>成功したログイン</td>
+<td>日本時間の0時</td>
 </tr>
 <tr>
 <td>お問い合わせ</td>
