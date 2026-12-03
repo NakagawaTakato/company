@@ -18,6 +18,7 @@ import http.cookiejar
 import io
 import json
 import re
+import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
@@ -833,6 +834,46 @@ def test_account(c: Client, email_addr: str, password: str, new_password: str) -
     check("ログアウト後は 401", status == 401, (status, body))
 
 
+def test_login_limit(base_url: str, email_addr: str, password: str, database: str) -> None:
+    """ログインの試行回数の制限。X-Forwarded-For で接続元の IP を変えるため、--proxy-headers 付きで起動したサーバーに使います。"""
+    print("[ログインの試行回数の制限]")
+
+    def attempt(ip: str, email_value: str, pw: str) -> int:
+        status, _ = Client(base_url).json(
+            "POST", "/api/admin/login", {"email": email_value, "password": pw}, headers={"X-Forwarded-For": ip}
+        )
+        return status
+
+    other = "someone@example.com"
+    statuses = [attempt("10.0.0.1", other, "wrong") for _ in range(4)]
+    check("4回までの失敗は 401", statuses == [401] * 4, statuses)
+    check("4回失敗しても、正しいパスワードならログインできる", attempt("10.0.0.1", email_addr, password) == 200)
+    statuses = [attempt("10.0.0.1", other, "wrong") for _ in range(5)]
+    check("成功すると、その IP の失敗の回数は0に戻る", statuses == [401] * 5, statuses)
+    check("同じ IP から15分に5回失敗すると、正しいパスワードでも 429", attempt("10.0.0.1", email_addr, password) == 429)
+    check("ほかの IP からはログインできる", attempt("10.0.0.2", email_addr, password) == 200)
+
+    for ip in ("10.0.0.3", "10.0.0.4"):
+        for _ in range(5):
+            attempt(ip, email_addr, "wrong")
+    check("同じメールアドレスへ1時間に10回失敗すると、ほかの IP からでも 429", attempt("10.0.0.5", email_addr, password) == 429)
+    check("ほかのメールアドレスは、その制限を受けない", attempt("10.0.0.5", other, "wrong") == 401)
+
+    # 24時間の上限：2時間前の失敗を6回ぶん履歴に入れておく（15分・1時間の上限には数えられない）
+    third = "third@example.com"
+    old = (datetime.now(timezone.utc) - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    conn = sqlite3.connect(database)
+    with conn:
+        conn.executemany(
+            "INSERT INTO login_history (email, success, ip, user_agent, created_at) VALUES (?, 0, '10.0.0.6', '', ?)",
+            [(third, old)] * 6,
+        )
+    conn.close()
+    statuses = [attempt("10.0.0.6", third, "wrong") for _ in range(4)]
+    check("24時間に9回までの失敗は 401", statuses == [401] * 4, statuses)
+    check("同じ IP から24時間に10回失敗すると 429", attempt("10.0.0.6", third, "wrong") == 429)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="AI Nova API テスト")
     parser.add_argument("--base-url", required=True)
@@ -841,12 +882,17 @@ def main() -> int:
     parser.add_argument("--new-password", default="changed-password-456")
     parser.add_argument("--check-login", action="store_true", help="ログインできるかだけ確認する")
     parser.add_argument("--fake-microsoft-port", type=int, default=0, help="Outlook 送信のテスト用に偽の Microsoft サーバーを立てるポート")
+    parser.add_argument("--login-limit-db", default="", help="ログインの試行回数の制限だけを確かめる（サーバーのデータベースのパス）")
     args = parser.parse_args()
 
     if args.check_login:
         ok = login(Client(args.base_url), args.email, args.password) == 200
         print(f"  {'OK' if ok else 'NG'}   {args.email} でログインできる")
         return 0 if ok else 1
+    if args.login_limit_db:
+        test_login_limit(args.base_url, args.email, args.password, args.login_limit_db)
+        print(f"\n結果: {PASSED} 件成功 / {len(FAILED)} 件失敗")
+        return 1 if FAILED else 0
 
     c = Client(args.base_url)
     test_public(c)

@@ -17,7 +17,6 @@ from ..deps import (
     ApiError,
     client_ip,
     get_conn,
-    login_limiter,
     page_number,
     pages,
     parse_id,
@@ -81,22 +80,21 @@ def _get_or_404(conn: sqlite3.Connection, raw_id: str) -> dict[str, Any]:
 )
 async def login(request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> JSONResponse:
     ip = client_ip(request)
-    if login_limiter.is_limited(ip):
-        raise ApiError(429, "ログインの試行回数が多すぎます。しばらくしてからお試しください。")
     payload = await read_json(request)
     email = payload.get("email") if isinstance(payload.get("email"), str) else ""
     password = payload.get("password") if isinstance(payload.get("password"), str) else ""
     if not email.strip() or not password:
         raise ApiError(422, "メールアドレスとパスワードを入力してください。")
+    # 失敗が多すぎる IP・メールアドレスは、パスワードを確かめずに断ります（失敗の数え方は security.LOGIN_LIMITS）
+    if security.login_blocked(conn, ip, email):
+        raise ApiError(429, "ログインの試行回数が多すぎます。しばらくしてからお試しください。")
 
     user_agent = request.headers.get("user-agent", "")
     admin = security.authenticate(conn, email, password)
     security.record_login(conn, email, admin is not None, ip, user_agent)
     if admin is None:
-        login_limiter.hit(ip)
         raise ApiError(401, "メールアドレスまたはパスワードが正しくありません。")
 
-    login_limiter.reset(ip)
     token = security.create_session(conn, admin["id"])
     response = JSONResponse({"email": admin["email"]})
     response.set_cookie(

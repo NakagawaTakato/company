@@ -763,8 +763,8 @@ TEL: {business_phone}
 <li>これにより、管理画面で変えたパスワードは再起動しても残り、パスワードを忘れたときは <code>.env</code> を書き換えて再起動すればリセットできます。</li>
 <li><code>ADMIN_EMAIL</code> を変えると、新しいメールアドレスの管理者が作られ、古い管理者（とそのセッション）は削除されます。</li>
 </ul>
-<h2 id="sec-25">7. 試行回数の制限（<code>security.RateLimiter</code>）</h2>
-<p>接続元の IP アドレスごとに、一定時間内の回数を数えます（スライディングウィンドウ）。回数は API のメモリにだけ持つので、API を再起動すると0に戻ります。</p>
+<h2 id="sec-25">7. 試行回数の制限（<code>security.login_blocked</code>・<code>security.RateLimiter</code>）</h2>
+<p>どちらも、一定時間内の回数を数えます（スライディングウィンドウ）。ログインは、ログイン履歴（<code>login_history</code>）の失敗を、接続元の IP アドレスとメールアドレスごとに数えます（<code>security.login_blocked</code>）。データベースに残るので、API を再起動しても0に戻りません。上限に達すると、パスワードが正しくても 429 になります。お問い合わせは、接続元の IP アドレスごとの回数を API のメモリにだけ持つので（<code>security.RateLimiter</code>）、API を再起動すると0に戻ります。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -776,9 +776,9 @@ TEL: {business_phone}
 </thead>
 <tbody><tr>
 <td>ログイン</td>
-<td>15分に10回</td>
-<td>失敗したログイン</td>
-<td>ログインに成功したとき</td>
+<td>同じ IP から15分に5回・24時間に10回、同じメールアドレスへ1時間に10回</td>
+<td>失敗したログイン（未入力の 422 と、429 で断ったものは数えない）</td>
+<td>ログインに成功したとき（その IP とメールアドレスの、それより前の失敗は数えない）</td>
 </tr>
 <tr>
 <td>お問い合わせ</td>

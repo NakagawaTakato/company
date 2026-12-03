@@ -48,7 +48,8 @@ RESET_PASSWORD="reset-password-789"
 
 start_server() {
   export ADMIN_PASSWORD="$1"
-  (cd "$ROOT/backend" && exec "$BT_VENV_PYTHON" -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT") \
+  shift
+  (cd "$ROOT/backend" && exec "$BT_VENV_PYTHON" -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT" "$@") \
     >>"$TMP_DIR/server.log" 2>&1 &
   SERVER_PID=$!
   local i
@@ -90,6 +91,12 @@ stop_server
 bt_log "=== .env のパスワードを書き換えて再起動すると、リセットされるか ==="
 start_server "$RESET_PASSWORD"
 api_test --check-login --password "$RESET_PASSWORD" || FAILED=1
+stop_server
+
+bt_log "=== ログインの試行回数の制限（新しいデータベースで、本番と同じく X-Forwarded-For の IP を使う） ==="
+export DATABASE_PATH="$TMP_DIR/login-limit.db"
+start_server "$FIRST_PASSWORD" --proxy-headers --forwarded-allow-ips='*'
+api_test --password "$FIRST_PASSWORD" --login-limit-db "$DATABASE_PATH" || FAILED=1
 stop_server
 
 if [ "$FAILED" = 0 ]; then

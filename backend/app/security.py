@@ -15,6 +15,7 @@ import sqlite3
 import threading
 import time
 from collections import defaultdict, deque
+from datetime import datetime, timedelta, timezone
 
 from . import settings_store
 from .db import utc_now_iso
@@ -168,18 +169,49 @@ def purge_expired_sessions(conn: sqlite3.Connection) -> None:
 
 # ------------------------------------------------------------------ ログイン履歴
 
+def _history_email(email: str) -> str:
+    return email.strip().lower()[:254]
+
+
 def record_login(conn: sqlite3.Connection, email: str, success: bool, ip: str, user_agent: str) -> None:
     conn.execute(
         "INSERT INTO login_history (email, success, ip, user_agent, created_at) VALUES (?, ?, ?, ?, ?)",
-        (email.strip().lower()[:254], 1 if success else 0, ip[:64], user_agent[:300], utc_now_iso()),
+        (_history_email(email), 1 if success else 0, ip[:64], user_agent[:300], utc_now_iso()),
     )
     conn.commit()
+
+
+# ------------------------------------------------------------------ ログインの試行回数の制限
+
+# (数える列, 失敗の上限, 何秒の間に)。失敗はログイン履歴から数えるので、API を再起動しても0に戻りません。
+# その IP（またはメールアドレス）でログインに成功すると、それより前の失敗は数えません。
+LOGIN_LIMITS = (
+    ("ip", 5, 15 * 60),  # 同じ IP から15分に5回
+    ("ip", 10, 24 * 60 * 60),  # 同じ IP から24時間に10回
+    ("email", 10, 60 * 60),  # 同じメールアドレスへ1時間に10回
+)
+
+
+def login_blocked(conn: sqlite3.Connection, ip: str, email: str) -> bool:
+    """失敗の回数が上限に達していれば True（このときは、パスワードが正しくてもログインさせません）。"""
+    values = {"ip": ip[:64], "email": _history_email(email)}
+    now = datetime.now(timezone.utc)
+    for column, max_failures, seconds in LOGIN_LIMITS:
+        since = (now - timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        failures = conn.execute(
+            f"SELECT COUNT(*) FROM login_history WHERE {column} = ? AND success = 0 AND created_at >= ?"
+            f" AND id > (SELECT COALESCE(MAX(id), 0) FROM login_history WHERE {column} = ? AND success = 1)",
+            (values[column], since, values[column]),
+        ).fetchone()[0]
+        if failures >= max_failures:
+            return True
+    return False
 
 
 # ------------------------------------------------------------------ 試行回数の制限
 
 class RateLimiter:
-    """一定時間内の回数を IP アドレスごとに数えます（メモリ上のみ）。"""
+    """一定時間内の回数を IP アドレスごとに数えます（メモリ上のみ。お問い合わせの送信に使います）。"""
 
     def __init__(self, max_events: int, window_seconds: int) -> None:
         self.max_events = max_events

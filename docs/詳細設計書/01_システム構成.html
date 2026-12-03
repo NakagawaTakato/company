@@ -463,7 +463,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td><code>deps.py</code></td>
-<td>ルーター共通の処理。設定・DB 接続（<code>get_conn</code>）・ログイン確認（<code>require_admin</code>）・エラー（<code>ApiError</code>）・試行回数の制限・ID とページ番号の解釈・Outlook の設定</td>
+<td>ルーター共通の処理。設定・DB 接続（<code>get_conn</code>）・ログイン確認（<code>require_admin</code>）・エラー（<code>ApiError</code>）・お問い合わせの回数の制限（<code>contact_limiter</code>）・ID とページ番号の解釈・Outlook の設定</td>
 </tr>
 <tr>
 <td><code>db.py</code></td>
@@ -475,7 +475,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td><code>security.py</code></td>
-<td>パスワードのハッシュ、起動時の管理者の反映（<code>sync_admin</code>）、ログイン認証、セッション、ログイン履歴、試行回数の制限（<code>RateLimiter</code>）</td>
+<td>パスワードのハッシュ、起動時の管理者の反映（<code>sync_admin</code>）、ログイン認証、セッション、ログイン履歴、ログインの試行回数の制限（<code>login_blocked</code>）、お問い合わせの回数の制限（<code>RateLimiter</code>）</td>
 </tr>
 <tr>
 <td><code>inquiries.py</code></td>
@@ -702,7 +702,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 </tbody></table></div>
 <ul>
-<li>API は1つのプロセスで動かします（ワーカーを増やしません）。試行回数のカウントと、Outlook サインインの途中の情報を、プロセスのメモリに持つためです（<a href="08_%E8%A8%AD%E5%AE%9A%E3%81%A8%E9%81%8B%E7%94%A8.html">08</a> の運用上の注意）。</li>
+<li>API は1つのプロセスで動かします（ワーカーを増やしません）。お問い合わせの回数のカウントと、Outlook サインインの途中の情報を、プロセスのメモリに持つためです（<a href="08_%E8%A8%AD%E5%AE%9A%E3%81%A8%E9%81%8B%E7%94%A8.html">08</a> の運用上の注意）。</li>
 <li>DB への接続は、API のリクエストごとに開いて、終わったら閉じます。</li>
 </ul>
 <h2 id="sec-16">8. 本番の構成（前提）</h2>
