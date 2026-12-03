@@ -23,7 +23,6 @@ STATUS_LABELS = {s["value"]: s["label"] for s in settings.options["statuses"]}
 UPLOAD_DIR = settings.database_path.parent / "uploads"
 PER_PAGE = 20
 
-login_limiter = security.RateLimiter(max_events=10, window_seconds=15 * 60)
 # お問い合わせは同じ IP アドレスから10分に10件まで（テスト時は BLUETAB_CONTACT_LIMIT で変更できます）
 contact_limiter = security.RateLimiter(
     max_events=int(os.environ.get("BLUETAB_CONTACT_LIMIT", "10")), window_seconds=10 * 60
