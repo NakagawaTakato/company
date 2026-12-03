@@ -33,6 +33,7 @@ trap cleanup EXIT
 export BLUETAB_ROOT="$ROOT"
 export DATABASE_PATH="$TMP_DIR/test.db"
 export BLUETAB_CONTACT_LIMIT=1000   # テストでは問い合わせを何度も送るため、回数制限を緩めます
+export BLUETAB_LOGIN_DAILY_LIMIT=1000   # テストでは何度もログインするため、1日のログイン回数の上限を緩めます
 export ADMIN_EMAIL="admin@example.com"
 # Outlook 送信は、テスト用の偽の Microsoft サーバー（api_test.py が起動）に向けます（本物にはつなぎません）
 FAKE_MICROSOFT_PORT=18999
@@ -95,6 +96,7 @@ stop_server
 
 bt_log "=== ログインの試行回数の制限（新しいデータベースで、本番と同じく X-Forwarded-For の IP を使う） ==="
 export DATABASE_PATH="$TMP_DIR/login-limit.db"
+export BLUETAB_LOGIN_DAILY_LIMIT=10   # 本番と同じ上限で確かめます
 start_server "$FIRST_PASSWORD" --proxy-headers --forwarded-allow-ips='*'
 api_test --password "$FIRST_PASSWORD" --login-limit-db "$DATABASE_PATH" || FAILED=1
 stop_server

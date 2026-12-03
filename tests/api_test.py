@@ -873,6 +873,41 @@ def test_login_limit(base_url: str, email_addr: str, password: str, database: st
     check("24時間に9回までの失敗は 401", statuses == [401] * 4, statuses)
     check("同じ IP から24時間に10回失敗すると 429", attempt("10.0.0.6", third, "wrong") == 429)
 
+    # 成功の上限（1日10回。サーバーは BLUETAB_LOGIN_DAILY_LIMIT=10 で起動します）
+    print("[1日のログイン回数の上限]")
+
+    def attempt_body(ip: str, pw: str) -> tuple[int, dict]:
+        return Client(base_url).json(
+            "POST", "/api/admin/login", {"email": email_addr, "password": pw}, headers={"X-Forwarded-For": ip}
+        )
+
+    def add_successes(created_at: str, count: int) -> None:
+        conn = sqlite3.connect(database)
+        with conn:
+            conn.executemany(
+                "INSERT INTO login_history (email, success, ip, user_agent, created_at) VALUES (?, 1, '10.0.0.9', '', ?)",
+                [(email_addr, created_at)] * count,
+            )
+        conn.close()
+
+    jst = timezone(timedelta(hours=9))
+    today_start = datetime.now(jst).replace(hour=0, minute=0, second=0, microsecond=0)
+    yesterday = (today_start - timedelta(hours=1)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now_text = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # 昨日（日本時間）の成功は数えない。ここまでの今日の成功は2回（上の 10.0.0.1 と 10.0.0.2）
+    add_successes(yesterday, 20)
+    check("昨日の成功は数えない（今日3回目の成功）", attempt_body("10.0.0.7", password)[0] == 200)
+    add_successes(now_text, 6)
+    check("今日10回目の成功まではログインできる", attempt_body("10.0.0.7", password)[0] == 200)
+    status, body = attempt_body("10.0.0.8", password)
+    check(
+        "今日10回成功すると、ほかの IP からでも正しいパスワードで 429",
+        status == 429 and body.get("message") == "本日のログイン回数の上限に達しました。明日（0時以降）にもう一度お試しください。",
+        (status, body),
+    )
+    status, body = attempt_body("10.0.0.8", "wrong")
+    check("上限に達したあとは、違うパスワードでも 429", status == 429, (status, body))
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="AI Nova API テスト")
