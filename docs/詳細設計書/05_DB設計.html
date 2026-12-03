@@ -797,7 +797,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>TEXT</td>
 <td></td>
 <td></td>
-<td><code>admin_notify</code> 新着通知 / <code>auto_reply</code> 自動返信 / <code>reply</code> 返信 / <code>test</code> テスト</td>
+<td><code>admin_notify</code> 新着通知 / <code>login_notify</code> ログイン通知 / <code>auto_reply</code> 自動返信 / <code>reply</code> 返信 / <code>test</code> テスト</td>
 <td></td>
 </tr>
 <tr>
@@ -1452,8 +1452,8 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td>mail_outbox.kind</td>
-<td><code>admin_notify</code> / <code>auto_reply</code> / <code>reply</code> / <code>test</code></td>
-<td>新着通知 / 自動返信 / 返信 / テスト</td>
+<td><code>admin_notify</code> / <code>login_notify</code> / <code>auto_reply</code> / <code>reply</code> / <code>test</code></td>
+<td>新着通知 / ログイン通知 / 自動返信 / 返信 / テスト</td>
 <td><code>mailer.py</code>・<code>lib/options.ts</code></td>
 </tr>
 <tr>
@@ -1500,8 +1500,8 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td><code>notifications</code></td>
-<td><code>{&quot;admin_notify&quot;, &quot;admin_to&quot;, &quot;auto_reply&quot;, &quot;auto_reply_subject&quot;, &quot;auto_reply_body&quot;, &quot;site_url&quot;}</code></td>
-<td>新着通知 あり・送り先 空（= 事業者のメール）・自動返信 あり・件名「【{business_name}】お問い合わせを受け付けました」・本文（<code>settings_store.py</code> の <code>DEFAULT_AUTO_REPLY_BODY</code>）・<code>site_url</code> は <code>http://127.0.0.1:5173</code></td>
+<td><code>{&quot;admin_notify&quot;, &quot;admin_to&quot;, &quot;login_notify&quot;, &quot;auto_reply&quot;, &quot;auto_reply_subject&quot;, &quot;auto_reply_body&quot;, &quot;site_url&quot;}</code></td>
+<td>新着通知 あり・送り先 空（= 事業者のメール）・ログイン通知 あり・自動返信 あり・件名「【{business_name}】お問い合わせを受け付けました」・本文（<code>settings_store.py</code> の <code>DEFAULT_AUTO_REPLY_BODY</code>）・<code>site_url</code> は <code>http://127.0.0.1:5173</code></td>
 <td>A-13</td>
 </tr>
 <tr>

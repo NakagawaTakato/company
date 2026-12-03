@@ -694,7 +694,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>API-42</td>
 <td>PUT</td>
 <td><code>/api/admin/mail/notifications</code></td>
-<td>新着通知・自動返信の設定を保存する</td>
+<td>新着通知・ログイン通知・自動返信の設定を保存する</td>
 <td>必要</td>
 </tr>
 <tr>
@@ -1183,7 +1183,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td>notifications</td>
-<td><code>admin_notify, admin_to, auto_reply, auto_reply_subject, auto_reply_body, site_url</code></td>
+<td><code>admin_notify, admin_to, login_notify, auto_reply, auto_reply_subject, auto_reply_body, site_url</code></td>
 </tr>
 <tr>
 <td>business_email</td>
@@ -1437,6 +1437,7 @@ a:hover { text-decoration-thickness: 2px; }
 <li>成功・失敗にかかわらず、ログイン履歴に記録する（メール・結果・IP・User-Agent）。</li>
 <li>失敗なら 401「メールアドレスまたはパスワードが正しくありません。」</li>
 <li>成功なら、セッションを作って Cookie を発行する（その IP とメールアドレスの、それより前の失敗は数えなくなる）。</li>
+<li>設定「ログイン通知」がオンなら、ログイン通知を送信履歴に登録し、応答を返したあとで送る（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 4.10）。送れなくてもログインは成功のまま。</li>
 </ol>
 <h4 id="sec-33">API-07 POST <code>/api/admin/logout</code>（ログアウトする）</h4>
 <p>Cookie があれば、そのセッションを削除します。応答 200 <code>{&quot;ok&quot;: true}</code> と、Cookie を削除するヘッダー。ログインしていなくても呼べます。</p>
@@ -1773,7 +1774,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tbody></table></div>
 <h4 id="sec-65">API-40 POST <code>/api/admin/mail/outlook/logout</code>（Outlook のサインインを解除する）</h4>
 <p>トークンのファイル（<code>data/microsoft-oauth.json</code>）を削除します。応答 200: MailSettings。操作の記録「Outlook のサインインを解除」。</p>
-<h4 id="sec-66">API-42 PUT <code>/api/admin/mail/notifications</code>（新着通知・自動返信の設定を保存する）</h4>
+<h4 id="sec-66">API-42 PUT <code>/api/admin/mail/notifications</code>（新着通知・ログイン通知・自動返信の設定を保存する）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1791,6 +1792,11 @@ a:hover { text-decoration-thickness: 2px; }
 <td>admin_to</td>
 <td>文字列の配列</td>
 <td>5個まで。空は除き、それぞれメールの形式。空なら事業者情報のメールに送る</td>
+</tr>
+<tr>
+<td>login_notify</td>
+<td>真偽</td>
+<td>ログイン通知を送るか（省略時はオン）</td>
 </tr>
 <tr>
 <td>auto_reply</td>

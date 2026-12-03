@@ -54,6 +54,11 @@ class Settings:
     mail_from_name: str
 
 
+def env(key: str, default: str = "") -> str:
+    """環境変数、なければ .env の値を返します（どちらにもなければ default）。"""
+    return os.environ.get(key, _read_env_file(ROOT_DIR / ".env").get(key, default))
+
+
 def load_settings() -> Settings:
     file_values = _read_env_file(ROOT_DIR / ".env")
 

@@ -250,10 +250,14 @@ function NotifyForm({ settings, onSaved }: { settings: MailSettings; onSaved: (s
 
   return (
     <form onSubmit={save} noValidate>
-      <Card title="新着通知（管理者あて）">
+      <Card title="新着通知・ログイン通知（管理者あて）">
         <label className="check">
           <input type="checkbox" checked={form.admin_notify} onChange={(e) => set('admin_notify', e.target.checked)} />
           お問い合わせが届いたら、メールで知らせる
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={form.login_notify} onChange={(e) => set('login_notify', e.target.checked)} />
+          管理画面にログインしたら、メールで知らせる（心当たりのないログインに気づけます）
         </label>
         <Field label="通知の送り先（1行に1つ・5件まで）" htmlFor="admin-to" error={adminToError} hint={`空欄のときは事業者情報のメールアドレス（${settings.business_email}）に送ります。`}>
           <textarea id="admin-to" className="input textarea" rows={2} value={recipients} onChange={(e) => setRecipients(e.target.value)} />

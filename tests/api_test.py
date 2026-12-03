@@ -436,7 +436,7 @@ def test_mail(c: Client, tid: int) -> None:
     check("テンプレートを削除", status == 200, body)
 
 
-def test_outlook(c: Client, fake: FakeMicrosoft, tid: int) -> None:
+def test_outlook(c: Client, fake: FakeMicrosoft, tid: int, email_addr: str, password: str) -> None:
     print("[Outlook（Microsoft Graph）で送信]")
     status, flow = c.json("POST", "/api/admin/mail/outlook/device-code")
     check("サインイン用コードを発行（内部のコードは画面に渡さない）",
@@ -455,6 +455,30 @@ def test_outlook(c: Client, fake: FakeMicrosoft, tid: int) -> None:
     check("期限切れ間近のトークンは自動で更新してから送る", "refresh_token" in fake.grants, fake.grants)
     sender = str(fake.sent[-1]["from"]) if fake.sent else ""
     check("差出人は .env の MAIL_FROM_ADDRESS", "owner@example.com" in sender, sender)
+
+    # ログイン通知（通知先は test_mail で保存した2人）
+    before = len(fake.sent)
+    check("ログインできる", login(c, email_addr, password) == 200)
+    arrived = fake.wait_for(before + 2)
+    login_mails = fake.sent[before:]
+    check("ログインすると通知先（2人）にログイン通知が届く",
+          arrived and sorted(str(m["to"]) for m in login_mails) == ["owner@example.com", "staff@example.com"],
+          [str(m["to"]) for m in login_mails])
+    login_text = login_mails[0].get_content() if login_mails else ""
+    check("ログイン通知の件名・本文（アカウント・IP アドレス・パスワード変更へのリンク）",
+          bool(login_mails) and str(login_mails[0]["subject"]).startswith("【ログイン通知】")
+          and email_addr.lower() in login_text and "■ IP アドレス" in login_text and "/admin/account" in login_text,
+          login_text)
+    status, body = c.json("GET", "/api/admin/mail/settings")
+    notify = body["notifications"]
+    check("ログイン通知は最初から ON", notify.get("login_notify") is True, notify)
+    c.json("PUT", "/api/admin/mail/notifications", {**notify, "login_notify": False})
+    _, body = c.json("GET", "/api/admin/mail/outbox")
+    count = body["total"]
+    check("ログインできる（通知 OFF）", login(c, email_addr, password) == 200)
+    _, body = c.json("GET", "/api/admin/mail/outbox")
+    check("OFF にするとログイン通知は送らない", body["total"] == count, body["items"][:3])
+    c.json("PUT", "/api/admin/mail/notifications", notify)
 
     # 通知先（2人）と自動返信は test_mail で保存した設定を使います
     before = len(fake.sent)
@@ -937,7 +961,7 @@ def main() -> int:
     test_spam_and_delete(c)
     test_mail(c, tid)
     if args.fake_microsoft_port:
-        test_outlook(c, FakeMicrosoft(args.fake_microsoft_port), tid)
+        test_outlook(c, FakeMicrosoft(args.fake_microsoft_port), tid, args.email, args.password)
     test_csv(c)
     test_theme_and_content(c)
     test_billing(c, tid)

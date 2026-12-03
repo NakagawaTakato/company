@@ -31,6 +31,7 @@ export const CONTRACT_STATUSES: Option[] = [
 
 export const MAIL_KINDS: Option[] = [
   { value: 'admin_notify', label: '新着通知' },
+  { value: 'login_notify', label: 'ログイン通知' },
   { value: 'auto_reply', label: '自動返信' },
   { value: 'reply', label: '返信' },
   { value: 'test', label: 'テスト' },
