@@ -21,6 +21,27 @@ function ogImage(siteUrl: string): Plugin {
   }
 }
 
+/**
+ * Google 検索結果でタイトルの上に出る「サイト名」を AI Nova にするための構造化データ（WebSite）を入れます。
+ * これがないと Google がドメインから「Heroku」などと推測します。SITE_URL が空なら何もしません。
+ */
+function siteNameData(siteUrl: string): Plugin {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'AI Nova',
+    alternateName: ['AI Nova ホームページ制作'],
+    url: `${siteUrl.replace(/\/+$/, '')}/`,
+  }
+  return {
+    name: 'site-name-data',
+    transformIndexHtml: () =>
+      siteUrl
+        ? [{ tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(data), injectTo: 'head' }]
+        : [],
+  }
+}
+
 // 接続先は .env.fastapi で設定します。
 //   npm run dev:fastapi → .env.fastapi（API: FastAPI 8000 / 画面: 5173）
 export default defineConfig(({ mode }) => {
@@ -30,7 +51,7 @@ export default defineConfig(({ mode }) => {
   const onWindowsDrive = process.cwd().startsWith('/mnt/')
 
   return {
-    plugins: [react(), ogImage(env.SITE_URL ?? '')],
+    plugins: [react(), ogImage(env.SITE_URL ?? ''), siteNameData(env.SITE_URL ?? '')],
     server: {
       host: '127.0.0.1',
       port: devPort,

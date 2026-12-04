@@ -313,7 +313,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td>検索・SNS 向けの情報</td>
-<td><code>index.html</code> にタイトル・説明文・OGP（og:type・og:site_name・og:title・og:description・og:locale・twitter:card）を書く。<code>frontend/.env.fastapi</code> の <code>SITE_URL</code> があるときは、ビルド時に og:image（<code>{SITE_URL}/ogp.png</code>・1200×630）を追加する</td>
+<td><code>index.html</code> にタイトル・説明文・OGP（og:type・og:site_name・og:title・og:description・og:locale・twitter:card）を書く。<code>frontend/.env.fastapi</code> の <code>SITE_URL</code> があるときは、ビルド時に og:image（<code>{SITE_URL}/ogp.png</code>・1200×630）と、Google 検索結果のサイト名を「AI Nova」にする WebSite 構造化データ（JSON-LD。name「AI Nova」・alternateName「AI Nova ホームページ制作」・url <code>{SITE_URL}/</code>）を追加する。og:site_name も「AI Nova」にそろえる</td>
 </tr>
 <tr>
 <td>アクセス解析</td>
