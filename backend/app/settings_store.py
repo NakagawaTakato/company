@@ -36,7 +36,7 @@ DEFAULT_AUTO_REPLY_BODY = """{name} 様
 代表　中川　嵩斗（ナカガワ タカト）
 Mail: {business_email}
 TEL: {business_phone}
-営業時間: {hours}
+{hours}
 --------------------------------------------------------------------------------
 """
 

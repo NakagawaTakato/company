@@ -240,7 +240,7 @@ function BusinessForm({ value, onChange, err }: { value: Business; onChange: (v:
     { key: 'address', label: '所在地', max: 100 },
     { key: 'phone', label: '電話番号', max: 30 },
     { key: 'email', label: 'メールアドレス', max: 254, hint: '新着通知の送り先（メール設定で別の宛先を指定しない場合）にも使います。' },
-    { key: 'hours', label: '対応時間', max: 60 },
+    { key: 'hours', label: 'お問い合わせの受付', max: 60, hint: '例: フォーム・LINEは24時間受付しています' },
     { key: 'business_form', label: '事業形態', max: 120, hint: '例: 個人事業主(開業届 提出済み・2026年10月1日 開業)' },
     { key: 'line_url', label: 'LINE の友だち追加 URL', max: 300, hint: 'https:// で始まる URL。LINE ページの QR コードもこの URL から作られます。' },
     { key: 'invoice_number', label: '登録番号（インボイス）', max: 14, optional: true, hint: 'T + 13桁（例: T1234567890123）。見積書に印刷されます。登録していなければ空のままにしてください。' },

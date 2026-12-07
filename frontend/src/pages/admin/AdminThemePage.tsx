@@ -140,7 +140,7 @@ export function AdminThemePage() {
               <span className="badge" style={{ background: 'var(--c-accent-2)' }}>金賞</span>
               <span className="badge" style={{ background: 'var(--c-accent-5)' }}>カプコン賞</span>
               <span className="chip">React</span>
-              <span className="pill">対応時間</span>
+              <span className="pill">お問い合わせ</span>
             </div>
             <div className="theme-preview__band">
               <p className="theme-preview__band-eyebrow">STRENGTH</p>

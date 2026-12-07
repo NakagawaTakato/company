@@ -50,3 +50,9 @@ export function monthLabel(month: string, withYear = false): string {
   const [y, m] = month.split('-')
   return withYear ? `${y}年${Number(m)}月` : `${Number(m)}月`
 }
+
+/** 〒650-0044 兵庫県神戸市… → ['〒650-0044', '兵庫県神戸市…']（郵便番号がなければ1行のまま） */
+export function addressLines(address: string): string[] {
+  const match = /^(〒\s*\d{3}-?\d{4})\s+(.+)$/.exec(address.trim())
+  return match ? [match[1], match[2]] : [address]
+}

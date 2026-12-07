@@ -262,6 +262,20 @@ TEL: {business_phone}
 電話: {business_phone}') > 0;
     COMMIT;
     """,
+    """
+    BEGIN;
+    -- 営業時間を書かず「フォーム・LINEは24時間受付しています」とだけ載せるようにしたので、
+    -- 保存されているメールの文面から「営業時間: 」の見出しと「（{hours}で対応しております）」の行を外します
+    UPDATE reply_templates
+       SET body = REPLACE(REPLACE(body, '営業時間: {hours}', '{hours}'), '
+（{hours}で対応しております）', ''),
+           updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+     WHERE instr(body, '営業時間: {hours}') > 0 OR instr(body, '（{hours}で対応しております）') > 0;
+    UPDATE settings
+       SET value = REPLACE(value, '営業時間: {hours}', '{hours}')
+     WHERE key = 'notifications' AND instr(value, '営業時間: {hours}') > 0;
+    COMMIT;
+    """,
 ]
 
 

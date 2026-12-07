@@ -60,7 +60,7 @@ export function PrivacyPolicy() {
         <br />
         メール: {business.email}
         <br />
-        対応時間: {business.hours}
+        {business.hours}
       </p>
     </div>
   )
