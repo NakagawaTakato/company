@@ -4,7 +4,7 @@ import { MdPrint } from 'react-icons/md'
 import { useNavigate, useParams } from 'react-router'
 import { ApiError, api, type EstimateDetail, type Payment } from '../../api/client'
 import { SessionExpiry } from '../../components/admin/SessionExpiry'
-import { formatJpDate, todayJst } from '../../lib/format'
+import { addressLines, formatJpDate, todayJst } from '../../lib/format'
 import { useSite } from '../../lib/SiteContext'
 import { usePageTitle } from '../../lib/usePageTitle'
 
@@ -106,7 +106,9 @@ export function EstimatePrintPage() {
           </dl>
           <div className="qt__issuer">
             <p className="qt__issuer-name">{b.business_name}</p>
-            <p>{b.address}</p>
+            {addressLines(b.address).map((line) => (
+              <p key={line}>{line}</p>
+            ))}
             <p>TEL {b.phone}</p>
             {b.invoice_number && <p>登録番号 {b.invoice_number}</p>}
             <p>担当：{b.owner}</p>
@@ -244,7 +246,9 @@ export function ReceiptPrintPage() {
             </table>
             <div className="rc__issuer">
               <p className="rc__issuer-name">{b.business_name}</p>
-              <p>{b.address}</p>
+              {addressLines(b.address).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
               <p>TEL {b.phone}</p>
               {b.invoice_number && <p className="rc__reg">登録番号 {b.invoice_number}</p>}
             </div>

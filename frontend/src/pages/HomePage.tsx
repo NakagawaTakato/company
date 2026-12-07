@@ -452,7 +452,7 @@ export function HomePage() {
               <span className="icon-circle icon-circle--md" aria-hidden="true">
                 <MdAccessTime />
               </span>
-              <span className="pill">対応時間</span>
+              <span className="pill">お問い合わせ</span>
               <strong>{business.hours}</strong>
             </p>
             <p className="hours hours--area">

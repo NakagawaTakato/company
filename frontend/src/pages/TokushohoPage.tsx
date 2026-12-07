@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { SubPageLayout } from '../components/SubPageLayout'
+import { addressLines } from '../lib/format'
 import type { Business } from '../lib/site'
 import { useSite } from '../lib/SiteContext'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -8,10 +9,18 @@ import { usePageTitle } from '../lib/usePageTitle'
 const businessInfo = (b: Business): [string, ReactNode][] => [
   ['屋号', b.business_name],
   ['運営責任者', b.owner],
-  ['所在地', b.address],
+  [
+    '所在地',
+    addressLines(b.address).map((line, i) => (
+      <span key={i}>
+        {i > 0 && <br />}
+        {line}
+      </span>
+    )),
+  ],
   ['電話番号', b.phone],
   ['メールアドレス', b.email],
-  ['対応時間', b.hours],
+  ['お問い合わせの受付', b.hours],
   ['事業形態', b.business_form],
   ['サービス内容', 'ホームページの企画・制作、システム開発、公開後の保守'],
   [
