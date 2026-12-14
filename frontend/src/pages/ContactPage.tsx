@@ -329,7 +329,7 @@ export function ContactPage() {
 
         <Field
           id="monthly_payment"
-          label="月額5,000円(税込・おまかせ管理プラン)のお支払い方法"
+          label="月額5,000円(おまかせ管理プラン)のお支払い方法"
           required
           error={errors.monthly_payment}
           group

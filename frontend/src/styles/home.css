@@ -625,11 +625,9 @@
 }
 
 .price-table__head {
-  /* 下の表と同じ列幅（相場の列 25%）で区切り、バッジを「1ページの相場」の真上に置きます */
   display: grid;
-  grid-template-columns: 1fr 25%;
+  grid-template-columns: 1fr;
   align-items: center;
-  row-gap: 8px;
   padding: 18px 0 14px;
 }
 
@@ -638,19 +636,6 @@
   padding: 0 12px 0 22px;
   color: var(--c-text);
   font-size: 14px;
-}
-
-/* 表の金額がすべて税込であることを、1か所で目立たせます */
-.price-table__tax {
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--c-tint-3);
-  color: var(--c-primary-text);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  justify-self: start;
-  margin-left: 22px;
 }
 
 .price-table table {
@@ -1099,16 +1084,11 @@
   }
 
   .price-table__head {
-    grid-template-columns: 1fr 38%;
     padding: 16px 0 12px;
   }
 
   .price-table__caption {
     padding-left: 14px;
-  }
-
-  .price-table__tax {
-    margin-left: 14px;
   }
 
   .price-table td {
@@ -1117,16 +1097,6 @@
 }
 
 @media (max-width: 420px) {
-  /* 相場の列にバッジが入りきらないので、説明文の下の段に右寄せで置きます */
-  .price-table__head {
-    grid-template-columns: 1fr;
-  }
-
-  .price-table__tax {
-    justify-self: end;
-    margin: 0 14px 0 0;
-  }
-
   .flow-card {
     padding: 18px 16px 20px;
   }
