@@ -303,18 +303,23 @@ function WorksForm({ value, onChange, err }: { value: WorkItem[]; onChange: (v: 
       <ListEditor<WorkItem>
         items={value}
         onChange={onChange}
-        create={() => ({ image: '', alt: '', badge: '', title: '', text: '' })}
+        create={() => ({ image: '', alt: '', badge: '', title: '', text: '', url: '' })}
         addLabel="制作実績を追加"
         max={20}
         render={(work, i, update) => (
           <div className="work-editor">
             <div className="work-editor__image">
-              {work.image ? <img src={assetUrl(work.image)} alt="" /> : <span>画像なし</span>}
+              {work.image ? <img src={assetUrl(work.image)} alt="" /> : <span>画像なし（任意）</span>}
               <label className="btn btn--outline btn--small">
                 <MdUpload aria-hidden="true" />
                 {upload.busy ? 'アップロード中…' : '画像を選ぶ'}
                 <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="visually-hidden" onChange={(e) => uploadFor(i, e.target.files?.[0])} />
               </label>
+              {work.image && (
+                <button type="button" className="btn btn--outline btn--small" onClick={() => update({ image: '' })}>
+                  画像を外す
+                </button>
+              )}
               {err(`${i}.image`) && <p className="field__error">{err(`${i}.image`)}</p>}
             </div>
             <div className="work-editor__fields">
@@ -328,6 +333,9 @@ function WorksForm({ value, onChange, err }: { value: WorkItem[]; onChange: (v: 
               </div>
               <Field label="説明" error={err(`${i}.text`)}>
                 <textarea className="input textarea" rows={2} value={work.text} onChange={(e) => update({ text: e.target.value })} maxLength={300} aria-label={`${i + 1}件目の説明`} />
+              </Field>
+              <Field label="サイトの URL（任意）" error={err(`${i}.url`)} hint="公開中のサイトがあれば入力します。「サイトを見る」のリンクが出ます">
+                <input className="input" type="url" value={work.url ?? ''} onChange={(e) => update({ url: e.target.value })} maxLength={300} placeholder="https://" aria-label={`${i + 1}件目のサイトの URL`} />
               </Field>
               <Field label="画像の説明（読み上げ用）" error={err(`${i}.alt`)}>
                 <input className="input" value={work.alt} onChange={(e) => update({ alt: e.target.value })} maxLength={100} aria-label={`${i + 1}件目の画像の説明`} />

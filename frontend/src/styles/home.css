@@ -206,47 +206,68 @@
   box-shadow: var(--shadow-card);
 }
 
+/* 名前の行（アイコン＋肩書き） */
+.profile-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .profile-card__title {
   font-size: 20px;
   line-height: 1.5;
 }
 
 .profile-card__role {
-  margin-top: 6px;
+  margin-top: 2px;
   color: var(--c-text);
   font-size: 15px;
 }
 
 .profile-card__text {
-  margin: 16px 0;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--c-border);
   color: var(--c-text);
   font-size: 15px;
   line-height: 1.8;
 }
 
-.profile-card__awards {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-size: 15px;
+/* 「スキル」「対応エリア」の小見出し */
+.profile-card__label {
+  margin: 20px 0 10px;
+  color: var(--c-primary-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
-.profile-card__awards li {
+.profile-card__area {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 6px;
+  color: var(--c-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.7;
 }
 
-/* 受賞のバッジ（押すと制作実績の賞状カードへ移動します。押せるのはバッジだけ） */
-.badge--link {
-  color: #fff;
-  text-decoration: none;
-  transition: filter 0.15s;
+.profile-card__area svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--c-primary-text);
+  font-size: 18px;
 }
 
-.badge--link:hover {
-  filter: brightness(0.92);
+.profile-card__city {
+  display: inline-block;
 }
+
+.profile-card__note {
+  color: var(--c-text);
+  font-size: 14px;
+  font-weight: 400;
+}
+
 
 /* スキルのチップ（押すと経歴へ移動します） */
 .chip--link {
@@ -555,6 +576,22 @@
 .work-card__text {
   color: var(--c-text);
   font-size: 16px;
+}
+
+/* 公開中のサイトへのリンク（URL を登録した実績だけ） */
+.work-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  color: var(--c-primary-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 制作実績がまだ無いときの案内（見出しのすぐ下に出すので上の余白は付けない） */
+.note-box--first {
+  margin-top: 0;
 }
 
 .note-box {

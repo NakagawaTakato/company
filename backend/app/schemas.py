@@ -256,15 +256,18 @@ class FaqItem(Model):
 
 
 class WorkItem(Model):
-    image: str = Field(min_length=1, max_length=200)
+    image: str = Field(default="", max_length=200)  # 空なら画像なしのカード
     alt: str = Field(default="", max_length=100)
     badge: str = Field(default="", max_length=20)
     title: str = Field(min_length=1, max_length=60)
     text: str = Field(default="", max_length=300)
+    url: OptionalUrlText = Field(default="", max_length=300)  # 公開中のサイトの URL（任意）
 
     @field_validator("image")
     @classmethod
     def check_image(cls, value: str) -> str:
+        if not value:
+            return value
         if value.startswith("/uploads/") and NAME_RE.match(value.removeprefix("/uploads/")):
             return value
         if re.match(r"^/images/[A-Za-z0-9_\-]+\.(png|jpg|jpeg|gif|webp|svg)$", value):

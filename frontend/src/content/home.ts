@@ -12,7 +12,6 @@ import {
   MdMail,
   MdPerson,
   MdRocketLaunch,
-  MdSchool,
   MdSettings,
   MdSms,
   MdSubtitles,
@@ -42,19 +41,14 @@ export const NAV: NavItem[] = [
 // ヘッダー右上のボタンです（押すとページ下の「ご相談」エリアへ移動します）
 export const HEADER_CTA = { label: 'ご相談はこちら', href: '#contact' }
 
-// プロフィール欄の受賞バッジです。押すと、制作実績の中で badge が同じ賞状カードへ移動します。
-export const AWARDS = [
-  { badge: '金賞', text: 'ロボット制作', color: 'var(--c-accent-2)' },
-  { badge: 'カプコン賞', text: '卒業制作 ARゲーム', color: 'var(--c-accent-5)' },
-]
-
 // プロフィール欄のスキルです。押すと、経歴の中で target と同じ id を持つ行（またはカード）へ移動します。
-export const SKILLS = [
+// target が無いスキルは、押せない表示になります（経歴に関係する行が無いもの）。
+export const SKILLS: { label: string; target?: string }[] = [
   { label: 'Python', target: 'skill-python' },
   { label: 'React', target: 'skill-react' },
-  { label: 'Laravel / PHP', target: 'skill-php' },
-  { label: 'C / C++', target: 'skill-c' },
-  { label: 'C# / Unity', target: 'skill-unity' },
+  { label: 'Laravel / PHP' },
+  { label: 'C / C++' },
+  { label: 'C# / Unity' },
 ]
 
 export const STATS = [
@@ -136,62 +130,24 @@ export type CareerItem = {
 
 export const CAREER: CareerItem[] = [
   {
-    period: '4年間',
-    title: 'IT専門学校',
-    icon: MdSchool,
-    accent: 'var(--c-accent-4)',
-    rows: [
-      { label: '1年目', text: 'パソコンの基礎から学び、Excel、Word、PowerPointの使い方を学びました。' },
-      { label: '2年目', text: '組込みシステム(C言語)を学び、制作物としてロボットを作成。金賞を受賞しました。' },
-      {
-        label: '3年目',
-        id: 'skill-c',
-        text: 'ゲーム制作を学び始め、C++ではクラスの仕組みまで深く学習。C言語でインベーダーゲーム、C++で迷路ゲームを制作しました。',
-      },
-      {
-        label: '4年目',
-        id: 'skill-unity',
-        text: '卒業制作として、UnityのC#でARを使った格闘ゲーム(ストリートファイター風)を制作。カプコン賞を受賞しました。',
-      },
-    ],
-  },
-  {
-    period: '半年間',
-    title: '就労支援事業所',
-    accent: 'var(--c-accent-2)',
-    rows: [
-      {
-        label: '制作',
-        text: 'C#を学び、Unityを使って、横スクロールアクションゲーム(スーパーマリオブラザーズ風)を制作しました。通所が自由で体調悪いときはすぐに休み、無理なく週4回で通ってました。',
-      },
-    ],
-  },
-  {
-    period: '半年間',
-    title: 'Webスクール',
-    id: 'skill-php',
-    icon: MdCode,
-    accent: 'var(--c-accent-3)',
-    rows: [
-      { label: '前半3か月', text: 'PHPの基礎を学び、ターミナルの操作も身につけました。' },
-      { label: '後半3か月', text: 'Figmaで制作物のデザインを確認してから、飲食店の予約システムを制作しました。' },
-    ],
-  },
-  {
     period: '1年間',
     title: 'IT開発会社',
     icon: MdApartment,
     accent: 'var(--c-accent-1)',
     rows: [
       {
+        label: '入社後',
+        text: '入社後は、パソコンの環境構築やデータのバックアップなど、業務に必要なITの基礎を幅広く身につけました。入社して間もない時期には、Microsoftの担当者とのミーティングにも参加しました。',
+      },
+      {
         label: '前半6か月',
         id: 'skill-python',
-        text: 'Pythonを使ってExcelを扱うプログラムを作成し、Excel操作の難しいところまで携わりました。フローチャートを使った設計も経験しました。',
+        text: '最初の半年間は、Excelの基本操作から高度な機能までを学びました。その知識を活かして、PythonでExcel操作を自動化するシステムを開発しました。開発ではフローチャートを使って処理の流れを整理し、プログラムの内部の仕組みまで理解を深めました。',
       },
       {
         label: '後半6か月',
         id: 'skill-react',
-        text: '役割を分担し、フロントエンド(React)は私が、バックエンド(Python/FastAPI)は東京大学卒業のエンジニアが担当しました。あわせて、詳細設計書の修正と作成も経験しました。',
+        text: '後半の半年間は、フロントエンドにReact、バックエンドにPython（FastAPI）を使ったWebアプリケーションの開発に携わりました。私はフロントエンドを担当し、バックエンド担当のメンバーと連携しながら開発を進めました。詳細設計は初めての経験でしたが、上司の指導を受けながら取り組みました。この開発を通じて、要件定義、基本設計、詳細設計、実装まで、開発の工程を一通り経験しました。',
       },
     ],
   },

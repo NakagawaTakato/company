@@ -240,8 +240,8 @@ def test_public(c: Client) -> None:
     check("エラー文が日本語", errors.get("phone", "").startswith("電話番号の形式"), errors)
     status, body = contact(c)
     check("正しい内容は 201", status == 201 and body == {"ok": True}, (status, body))
-    status, body = contact(c, topics=["python_react_fastapi", "game"])
-    check("ゲーム制作も選べる（複数選択）", status == 201, (status, body))
+    status, body = contact(c, topics=["game"])
+    check("削除した選択肢（Unity）は選べない", status == 422 and "topics" in body.get("errors", {}), (status, body))
     status, body = contact(c, name="=HYPERLINK(\"x\")", age="")
     check("年齢なしでも送信できる", status == 201, (status, body))
     status, body = contact(c, name="ボット", website="http://spam")
@@ -640,6 +640,14 @@ def test_theme_and_content(c: Client) -> None:
         [{"image": url, "alt": "説明", "badge": "新作", "title": "予約サイト", "text": "説明文"}],
     )
     check("制作実績を保存", status == 200 and body["content"]["works"][0]["image"] == url, body["content"]["works"])
+    status, body = c.json(
+        "PUT", "/api/admin/content/works",
+        [{"title": "飲食店のサイト", "text": "説明文", "url": "https://example.com/shop"}],
+    )
+    work = body.get("content", {}).get("works", [{}])[0] if status == 200 else {}
+    check("制作実績: 画像なし・URL ありで保存できる", work.get("image") == "" and work.get("url") == "https://example.com/shop", (status, body))
+    status, body = c.json("PUT", "/api/admin/content/works", [{"title": "x", "url": "javascript:alert(1)"}])
+    check("制作実績: http(s) 以外の URL は 422", status == 422, body)
 
     for section in ("business", "prices", "faq", "works", "other_works", "testimonials"):
         c.json("DELETE", f"/api/admin/content/{section}")
