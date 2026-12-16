@@ -8,6 +8,8 @@ import {
   MdLiveHelp,
   MdMail,
   MdMailOutline,
+  MdOpenInNew,
+  MdPerson,
   MdPlace,
   MdRadioButtonChecked,
   MdSms,
@@ -16,7 +18,6 @@ import { assetUrl } from '../api/client'
 import { Logo } from '../components/Logo'
 import { SectionHeading } from '../components/SectionHeading'
 import {
-  AWARDS,
   CAREER,
   FLOW,
   HEADER_CTA,
@@ -148,39 +149,48 @@ export function HomePage() {
             </div>
 
             <aside className="profile-card" aria-label="制作者のプロフィール">
-              <h2 className="profile-card__title">ホームページ制作者</h2>
-              <p className="profile-card__role">フリーランス</p>
+              <div className="profile-card__head">
+                <span className="icon-circle icon-circle--lg" aria-hidden="true">
+                  <MdPerson />
+                </span>
+                <div>
+                  <h2 className="profile-card__title">ホームページ制作者</h2>
+                  <p className="profile-card__role">フリーランス</p>
+                </div>
+              </div>
               <p className="profile-card__text">
-                IT専門学校で4年間(ロボット制作で金賞、卒業制作でカプコン賞)、Webスクールで半年間学び、IT開発会社で1年間、Web開発の実務を経験しました。
+                IT開発会社で1年間、Web開発の実務を経験しました。
               </p>
-              {/* 受賞とスキルは、押すと制作実績・経歴の関係する場所へ移動します */}
-              <ul className="profile-card__awards">
-                {AWARDS.map((award) => {
-                  // 制作実績は管理画面で変えられるので、同じ賞のカードが無いときは制作実績の先頭へ移動します
-                  const index = works.findIndex((work) => work.badge === award.badge)
-                  return (
-                    <li key={award.badge}>
-                      <a
-                        className="badge badge--link"
-                        style={{ background: award.color }}
-                        href={index >= 0 ? `#work-${index}` : '#works'}
-                      >
-                        {award.badge}
-                      </a>
-                      {award.text}
-                    </li>
-                  )
-                })}
-              </ul>
+              {/* スキルは、押すと経歴の関係する行へ移動します */}
+              <h3 className="profile-card__label">スキル</h3>
               <ul className="chips">
                 {SKILLS.map((skill) => (
                   <li key={skill.label}>
-                    <a className="chip chip--link" href={`#${skill.target}`}>
-                      {skill.label}
-                    </a>
+                    {skill.target ? (
+                      <a className="chip chip--link" href={`#${skill.target}`}>
+                        {skill.label}
+                      </a>
+                    ) : (
+                      <span className="chip">{skill.label}</span>
+                    )}
                   </li>
                 ))}
               </ul>
+              <h3 className="profile-card__label">対応エリア</h3>
+              <p className="profile-card__area">
+                <MdPlace aria-hidden="true" />
+                <span>
+                  {/* 市の名前の途中で改行しないよう、「・」で区切った単位でまとめます */}
+                  {SERVICE_AREA.main.split('・').map((city, i, list) => (
+                    <span key={city} className="profile-card__city">
+                      {city}
+                      {i < list.length - 1 && '・'}
+                    </span>
+                  ))}
+                  <br />
+                  <span className="profile-card__note">（{SERVICE_AREA.note}）</span>
+                </span>
+              </p>
             </aside>
           </div>
 
@@ -271,13 +281,15 @@ export function HomePage() {
         <section id="works" className="section">
           <div className="container">
             <SectionHeading eyebrow="WORKS" title="制作実績" icon={MdEmojiEvents} />
-            {works.length > 0 && (
+            {works.length > 0 ? (
               <div className="grid grid--2">
                 {works.map((work, index) => (
                   <article key={`${work.title}-${index}`} id={`work-${index}`} className="work-card jump-target">
-                    <div className="work-card__image">
-                      <img src={assetUrl(work.image)} alt={work.alt} loading="lazy" />
-                    </div>
+                    {work.image && (
+                      <div className="work-card__image">
+                        <img src={assetUrl(work.image)} alt={work.alt} loading="lazy" />
+                      </div>
+                    )}
                     {work.badge && (
                       <span className="badge" style={{ background: BADGE_COLORS[index % BADGE_COLORS.length] }}>
                         {work.badge}
@@ -285,9 +297,20 @@ export function HomePage() {
                     )}
                     <h3 className="work-card__title">{work.title}</h3>
                     {work.text && <p className="work-card__text">{work.text}</p>}
+                    {work.url && (
+                      <a className="work-card__link" href={work.url} target="_blank" rel="noopener noreferrer">
+                        サイトを見る
+                        <MdOpenInNew aria-hidden="true" />
+                        <span className="visually-hidden">（新しいタブで開きます）</span>
+                      </a>
+                    )}
                   </article>
                 ))}
               </div>
+            ) : (
+              <p className="note-box note-box--first">
+                <strong>制作実績は、お客さまに掲載の許可をいただいたものから順に載せていきます。</strong>
+              </p>
             )}
 
             {otherWorks.length > 0 && (

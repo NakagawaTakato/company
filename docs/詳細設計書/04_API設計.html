@@ -1214,7 +1214,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td>works</td>
-<td><code>[{&quot;image&quot;, &quot;alt&quot;, &quot;badge&quot;, &quot;title&quot;, &quot;text&quot;}]</code></td>
+<td><code>[{&quot;image&quot;, &quot;alt&quot;, &quot;badge&quot;, &quot;title&quot;, &quot;text&quot;, &quot;url&quot;}]</code></td>
 </tr>
 <tr>
 <td>other_works</td>
@@ -1702,8 +1702,8 @@ a:hover { text-decoration-thickness: 2px; }
 <tr>
 <td>API-31</td>
 <td>works（制作実績）</td>
-<td><code>[{&quot;image&quot;, &quot;alt&quot;, &quot;badge&quot;, &quot;title&quot;, &quot;text&quot;}]</code></td>
-<td>20件まで（<code>body</code>「制作実績は20件以内にしてください。」）。<code>image</code> は <code>/uploads/{24桁の16進数}.{png・jpg・gif・webp}</code> か <code>/images/{英数字・_・-}.{png・jpg・jpeg・gif・webp・svg}</code>（違えば「画像をアップロードしてください。」）。<code>alt</code> 100まで・<code>badge</code> 20まで・<code>title</code> 1〜60・<code>text</code> 300まで</td>
+<td><code>[{&quot;image&quot;, &quot;alt&quot;, &quot;badge&quot;, &quot;title&quot;, &quot;text&quot;, &quot;url&quot;}]</code></td>
+<td>20件まで（<code>body</code>「制作実績は20件以内にしてください。」）。<code>image</code> は <code>/uploads/{24桁の16進数}.{png・jpg・gif・webp}</code> か <code>/images/{英数字・_・-}.{png・jpg・jpeg・gif・webp・svg}</code>か空（画像なし）。違えば「画像をアップロードしてください。」。<code>alt</code> 100まで・<code>badge</code> 20まで・<code>title</code> 1〜60・<code>text</code> 300まで・<code>url</code> は空か http(s):// で始まる 300 まで</td>
 </tr>
 <tr>
 <td>API-32</td>

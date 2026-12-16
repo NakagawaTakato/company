@@ -268,7 +268,7 @@ Inquiry の項目に、次を加えたものです。
 | business | `business_name, owner, address, phone, email, hours, business_form, line_url, invoice_number` |
 | prices | `{"rows": [{"name", "price"}], "notes": [文字列]}` |
 | faq | `[{"q", "a"}]` |
-| works | `[{"image", "alt", "badge", "title", "text"}]` |
+| works | `[{"image", "alt", "badge", "title", "text", "url"}]` |
 | other_works | `[文字列]` |
 | testimonials | `[{"name", "text", "date", "published"}]` |
 
@@ -544,7 +544,7 @@ Cookie があれば、そのセッションを削除します。応答 200 `{"ok
 | API-28 | business（事業者情報） | オブジェクト | `invoice_number` のほかは必須。`business_name` 1〜60 / `owner` 1〜40 / `address` 1〜100 / `phone` 1〜30 / `email` 1〜254・形式 / `hours` 1〜60 / `business_form` 1〜120 / `line_url` 1〜300・`https://` で始まる URL / `invoice_number` 空、または `T` + 13桁（インボイスの登録番号） |
 | API-29 | prices（料金の目安） | `{"rows": [...], "notes": [...]}` | `rows` 1〜30行（`name` 1〜100・`price` 1〜40）。`notes` 10個まで（空は除き、1つ300文字まで。超えると「補足の文章は1つあたり300文字以内にしてください。」） |
 | API-30 | faq（よくある質問） | `[{"q", "a"}]` | 50件まで（超えると `body`「よくある質問は50件以内にしてください。」）。`q` 1〜200・`a` 1〜2000 |
-| API-31 | works（制作実績） | `[{"image", "alt", "badge", "title", "text"}]` | 20件まで（`body`「制作実績は20件以内にしてください。」）。`image` は `/uploads/{24桁の16進数}.{png・jpg・gif・webp}` か `/images/{英数字・_・-}.{png・jpg・jpeg・gif・webp・svg}`（違えば「画像をアップロードしてください。」）。`alt` 100まで・`badge` 20まで・`title` 1〜60・`text` 300まで |
+| API-31 | works（制作実績） | `[{"image", "alt", "badge", "title", "text", "url"}]` | 20件まで（`body`「制作実績は20件以内にしてください。」）。`image` は `/uploads/{24桁の16進数}.{png・jpg・gif・webp}` か `/images/{英数字・_・-}.{png・jpg・jpeg・gif・webp・svg}`か空（画像なし）。違えば「画像をアップロードしてください。」。`alt` 100まで・`badge` 20まで・`title` 1〜60・`text` 300まで・`url` は空か http(s):// で始まる 300 まで |
 | API-32 | other_works（そのほかの制作物） | `[{"value"}]` | 40件まで（`body`「そのほかの制作物は40件以内にしてください。」）。`value` 1〜60。保存するときは文字列の配列にする |
 | API-33 | testimonials（お客さまの声） | `[{"name", "text", "date", "published"}]` | 50件まで（`body`「お客さまの声は50件以内にしてください。」）。`name` 1〜60・`text` 1〜1000・`date` 30まで・`published` 省略時 `true` |
 

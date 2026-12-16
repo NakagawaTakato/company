@@ -23,7 +23,9 @@ export type Business = {
 export type PriceRow = { name: string; price: string }
 export type Prices = { rows: PriceRow[]; notes: string[] }
 export type FaqItem = { q: string; a: string }
-export type WorkItem = { image: string; alt: string; badge: string; title: string; text: string }
+// image が空なら画像なしのカード、url（公開中のサイト）が空ならリンクを出しません。
+// url は後から足した項目なので、前に保存した制作実績には入っていないことがあります。
+export type WorkItem = { image: string; alt: string; badge: string; title: string; text: string; url?: string }
 export type Testimonial = { name: string; text: string; date: string; published: boolean }
 
 export type SiteContent = {
