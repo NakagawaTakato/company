@@ -159,7 +159,7 @@ export function HomePage() {
                 </div>
               </div>
               <p className="profile-card__text">
-                IT開発会社で1年間、Web開発の実務を経験しました。
+                IT開発会社で1年間、Web開発の実務を経験しました。前半はPythonでExcel操作を自動化するシステムを開発し、後半はReactとPython（FastAPI）を使ったWebアプリケーションのフロントエンドを担当しました。要件定義、基本設計、詳細設計、実装まで、開発の工程を一通り経験しています。
               </p>
               {/* スキルは、押すと経歴の関係する行へ移動します */}
               <h3 className="profile-card__label">スキル</h3>
