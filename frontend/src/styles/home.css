@@ -141,10 +141,11 @@
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 44px;
+  /* 380px より広げると、PC で見出しの3行目が折り返します。狭くするとプロフィール欄が縦に長くなり、見出しの上下に余白ができます */
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 32px;
   align-items: center;
-  padding: 60px 44px;
+  padding: 28px 40px;
   border: 1px solid var(--c-border);
   border-top: 4px solid var(--c-primary);
   border-radius: var(--radius-lg);
@@ -198,7 +199,7 @@
 }
 
 .profile-card {
-  padding: 30px 28px;
+  padding: 20px 24px;
   border: 1px solid var(--c-border);
   border-top: 4px solid var(--c-primary);
   border-radius: var(--radius-md);
@@ -225,17 +226,17 @@
 }
 
 .profile-card__text {
-  margin-top: 18px;
-  padding-top: 18px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--c-border);
   color: var(--c-text);
   font-size: 15px;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 
 /* 「スキル」「対応エリア」の小見出し */
 .profile-card__label {
-  margin: 20px 0 10px;
+  margin: 14px 0 8px;
   color: var(--c-primary-text);
   font-size: 13px;
   font-weight: 700;
@@ -1043,8 +1044,8 @@
   }
 
   .hero {
-    gap: 36px;
-    padding: 40px 24px 36px;
+    gap: 28px;
+    padding: 24px 24px 24px;
   }
 
   .hero__title {
