@@ -18,6 +18,7 @@ import { assetUrl } from '../api/client'
 import { Logo } from '../components/Logo'
 import { SectionHeading } from '../components/SectionHeading'
 import {
+  AI_TEXT,
   CAREER,
   FLOW,
   HEADER_CTA,
@@ -126,7 +127,7 @@ export function HomePage() {
                 <span className="text-primary">責任をもって</span>担当します。
               </h1>
               <p className="hero__lead">
-                個人事業主さま・飲食店やサロンなどの店舗・中小企業さまのホームページを制作しています。スマホで見やすく、お問い合わせやご予約につながるページを、わかりやすい言葉でご提案します。予約フォームや問い合わせの管理など、動きのある機能もご相談ください。
+                AnthropicのAI「Claude」を業務の中心に据え、個人事業主さま・飲食店やサロンなどの店舗・中小企業さまのホームページを制作しています。UI/UXデザインから設計、実装まで全工程でClaudeを活用し、効率化と品質向上を両立させながら、スマホで見やすく、お問い合わせやご予約につながるページをお届けします。予約フォームや問い合わせの管理など、動きのある機能もご相談ください。
               </p>
               <div className="hero__actions">
                 <a className="btn btn--primary" href="#contact">
@@ -225,6 +226,16 @@ export function HomePage() {
                 )
               })}
             </div>
+          </div>
+        </section>
+
+        {/* AIを活用した制作体制 */}
+        <section id="ai" className="section">
+          <div className="container">
+            <SectionHeading eyebrow="AI" title="AIを活用した制作体制" />
+            <article className="feature-card">
+              <p className="feature-card__text">{AI_TEXT}</p>
+            </article>
           </div>
         </section>
 
