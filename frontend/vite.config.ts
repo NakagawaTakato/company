@@ -22,15 +22,14 @@ function ogImage(siteUrl: string): Plugin {
 }
 
 /**
- * Google 検索結果でタイトルの上に出る「サイト名」を AI Nova にするための構造化データ（WebSite）を入れます。
- * これがないと Google がドメインから「Heroku」などと推測します。SITE_URL が空なら何もしません。
+ * Google 検索結果でタイトルの上に出る「サイト名」を、このサイトのアドレス（SITE_URL のドメイン）にするための構造化データ（WebSite）を入れます。
+ * 「AI Nova」を指定しても「Heroku」と表示されたため、アドレスを指定しています。SITE_URL が空なら何もしません。
  */
 function siteNameData(siteUrl: string): Plugin {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'AI Nova',
-    alternateName: ['AI Nova ホームページ制作'],
+    name: siteUrl ? new URL(siteUrl).hostname : '',
     url: `${siteUrl.replace(/\/+$/, '')}/`,
   }
   return {
