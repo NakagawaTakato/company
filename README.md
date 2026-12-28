@@ -128,6 +128,8 @@ tests/run_api_tests.sh
   LINE や SNS で URL を送ったときに画像（`ogp.png`）が出るようになります。空のままでもサイトは動きます。
 - アクセス数を計測するときは、Google アナリティクス（GA4）の測定ID（`G-` で始まる）を `frontend/.env.fastapi` の `VITE_GA_ID` に書いてからビルドしてください。
   手元での確認（localhost / 127.0.0.1）と管理画面は計測しません。測定IDを書くと、お問い合わせフォームの「個人情報の取扱い」にアクセス解析の説明が出ます。
+- 管理画面のダッシュボードに「公開サイトを見た人（累計）」を出すときは、`GA_PROPERTY_ID` と `GA_SERVICE_ACCOUNT_KEY` を設定してください
+  （手順は `docs/詳細設計書/08_設定と運用.md` の13章）。
 - `.env` の `FRONTEND_ORIGINS` に、公開する画面の URL（例：`https://www.example.com`）を設定してください。
 - ログインの Cookie を使うため、画面と API は同じドメインの配下にしてください（例：`www.example.com` と `api.example.com`）。
 - HTTPS で公開し、`.env` の `COOKIE_SECURE=true` にしてください。

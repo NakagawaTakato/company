@@ -179,6 +179,7 @@ a:hover { text-decoration-thickness: 2px; }
   App --&gt; Tok
   App -- &quot;メール送信&quot; --&gt; Graph[&quot;Microsoft Graph&lt;br&gt;（Outlook）&quot;]
   SPA -. &quot;本番のみ&quot; .-&gt; GA[&quot;Google Analytics 4&quot;]
+  App -- &quot;見た人の数の読み取り&quot; --&gt; GA
   SPA -. &quot;リンクのみ&quot; .-&gt; Line[&quot;LINE&quot;]
 </pre>
 <ul>
@@ -319,8 +320,22 @@ a:hover { text-decoration-thickness: 2px; }
 <td>API サーバー（API を動かすプログラム）。ソースからは使わず、起動のコマンドで使う</td>
 <td><code>run_backend.sh</code>・<code>tests/run_api_tests.sh</code></td>
 </tr>
+<tr>
+<td>google-auth</td>
+<td><code>==2.63.7</code>（固定）</td>
+<td>2.63.7</td>
+<td>アナリティクスを読み取るときの、Google へのサインイン（Google 公式の認証ライブラリ）</td>
+<td><code>analytics.py</code></td>
+</tr>
+<tr>
+<td>Requests</td>
+<td><code>==2.34.2</code>（固定）</td>
+<td>2.34.2</td>
+<td>アナリティクスの Data API との通信（google-auth がこれを使う）</td>
+<td><code>analytics.py</code></td>
+</tr>
 </tbody></table></div>
-<p>どちらも、API を動かすときに使います。</p>
+<p>どれも、API を動かすときに使います。</p>
 <h3 id="sec-7">3.3 データベース</h3>
 <p>SQLite（Python 標準の <code>sqlite3</code>）。ファイルは <code>data/app.db</code> です（<a href="05_DB%E8%A8%AD%E8%A8%88.html">05 データベース設計</a>）。</p>
 <h3 id="sec-8">3.4 外部サービス</h3>
@@ -339,8 +354,8 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td>Google Analytics 4</td>
-<td>アクセス数の計測</td>
-<td>任意（測定 ID を設定したときだけ）</td>
+<td>アクセス数の計測と、公開サイトを見た人の累計の読み取り（Data API）</td>
+<td>任意（計測は測定 ID、読み取りはプロパティ ID と鍵を設定したときだけ）</td>
 </tr>
 <tr>
 <td>LINE</td>
@@ -374,7 +389,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td>API テスト</td>
-<td>API <code>127.0.0.1:18000</code>、偽の Microsoft サーバー <code>127.0.0.1:18999</code></td>
+<td>API <code>127.0.0.1:18000</code>、偽の Microsoft サーバー <code>127.0.0.1:18999</code>、偽の Google サーバー <code>127.0.0.1:18997</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="sec-10">5. フォルダ構成</h2>
@@ -405,7 +420,7 @@ a:hover { text-decoration-thickness: 2px; }
 │   ├── run_api_tests.sh          … API テストの実行
 │   └── api_test.py               … API テストの本体
 ├── run_backend.sh                … API と画面をまとめて起動
-├── Procfile                      … Heroku での起動コマンド（API と画面を1つのサーバーで配信）
+├── Procfile                      … Heroku での起動コマンド（API と画面を1つのサーバー・1プロセスで配信）
 ├── requirements.txt              … Heroku 用（backend/requirements.txt を読み込むだけ）
 ├── .python-version               … Heroku で使う Python のバージョン
 ├── package.json / package-lock.json … Heroku のビルド用（frontend/dist を作る）
@@ -429,6 +444,7 @@ a:hover { text-decoration-thickness: 2px; }
     billing[&quot;billing.py&quot;]
     billing_csv[&quot;billing_csv.py&quot;]
     dashboard[&quot;dashboard.py&quot;]
+    analytics[&quot;analytics.py&quot;]
     maintenance[&quot;maintenance.py&quot;]
     settings_store[&quot;settings_store.py&quot;]
     uploads[&quot;uploads.py&quot;]
@@ -463,7 +479,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td><code>deps.py</code></td>
-<td>ルーター共通の処理。設定・DB 接続（<code>get_conn</code>）・ログイン確認（<code>require_admin</code>）・エラー（<code>ApiError</code>）・お問い合わせの回数の制限（<code>contact_limiter</code>）・ID とページ番号の解釈・Outlook の設定</td>
+<td>ルーター共通の処理。設定・DB 接続（<code>get_conn</code>）・ログイン確認（<code>require_admin</code>）・エラー（<code>ApiError</code>）・お問い合わせの回数の制限（<code>contact_limiter</code>）・ID とページ番号の解釈・Outlook とアナリティクスの設定</td>
 </tr>
 <tr>
 <td><code>db.py</code></td>
@@ -506,6 +522,10 @@ a:hover { text-decoration-thickness: 2px; }
 <td>ダッシュボードの集計</td>
 </tr>
 <tr>
+<td><code>analytics.py</code></td>
+<td>公開サイトを見た人の累計。アナリティクス（Google Analytics 4）の Data API から読み取る</td>
+</tr>
+<tr>
 <td><code>maintenance.py</code></td>
 <td>自動削除（対象の抽出・削除）、バックアップ zip の作成</td>
 </tr>
@@ -531,7 +551,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td><code>routers/admin_manage.py</code></td>
-<td>ダッシュボード・履歴・データ管理・デザイン・サイト内容・画像のアップロード・メール・返信テンプレート・ブロックリストの API</td>
+<td>ダッシュボード・公開サイトを見た人の累計・履歴・データ管理・デザイン・サイト内容・画像のアップロード・メール・返信テンプレート・ブロックリストの API</td>
 </tr>
 <tr>
 <td><code>routers/admin_billing.py</code></td>

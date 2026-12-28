@@ -10,7 +10,7 @@ from typing import Any
 
 from fastapi import Depends, Request
 
-from . import db, outlook, security
+from . import analytics, db, outlook, security
 from .config import load_settings
 
 settings = load_settings()
@@ -18,6 +18,7 @@ settings = load_settings()
 OUTLOOK = outlook.OutlookConfig(
     settings.microsoft_client_id, settings.microsoft_tenant, settings.database_path.parent / "microsoft-oauth.json"
 )
+SITE_VISITORS = analytics.SiteVisitors(settings.ga_property_id, settings.ga_service_account_key)
 STATUS_VALUES = [s["value"] for s in settings.options["statuses"]]
 STATUS_LABELS = {s["value"]: s["label"] for s in settings.options["statuses"]}
 UPLOAD_DIR = settings.database_path.parent / "uploads"

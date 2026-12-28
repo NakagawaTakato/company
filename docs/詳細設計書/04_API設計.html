@@ -907,6 +907,13 @@ a:hover { text-decoration-thickness: 2px; }
 <td>次に自動で付く見積番号・領収書番号</td>
 <td>必要</td>
 </tr>
+<tr>
+<td>API-73</td>
+<td>GET</td>
+<td><code>/api/admin/visitors</code></td>
+<td>公開サイトを見た人の累計</td>
+<td>必要</td>
+</tr>
 </tbody></table></div>
 <h2 id="sec-11">3. 共通のデータの形</h2>
 <p>応答で使うデータの形です。「日時」は 1.7 の形式です。</p>
@@ -1601,12 +1608,30 @@ a:hover { text-decoration-thickness: 2px; }
 </tbody></table></div>
 <h4 id="sec-47">API-19 GET <code>/api/admin/login-history</code>（ログイン履歴）・API-20 GET <code>/api/admin/audit-logs</code>（操作の記録）</h4>
 <p><code>?page=</code> のページ分け（新しい順）。items は LoginRecord / AuditRecord です。</p>
-<h3 id="sec-48">4.6 データ管理</h3>
-<h4 id="sec-49">API-21 GET <code>/api/admin/backup</code>（バックアップの zip）</h4>
+<h4 id="sec-48">API-73 GET <code>/api/admin/visitors</code>（公開サイトを見た人の累計）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容（数え方は <a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 16.1）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>count</td>
+<td><code>since</code> の日から今日までに、公開サイトを一度でも見た人の数</td>
+</tr>
+<tr>
+<td>since</td>
+<td>アナリティクスで計測を始めた日（<code>2026-12-22</code>）</td>
+</tr>
+</tbody></table></div>
+<p>読み取れなければ 400。message に理由（設定がまだ・鍵が使えない・見る権限がない・Google につながらないなど）が入ります。</p>
+<h3 id="sec-49">4.6 データ管理</h3>
+<h4 id="sec-50">API-21 GET <code>/api/admin/backup</code>（バックアップの zip）</h4>
 <p>応答 200: <code>application/zip</code>、ファイル名 <code>ainova-backup-YYYYMMDD-HHMMSS.zip</code>（日本時間）。中身は <a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 12章。応答を送ったあとで一時フォルダを削除します。操作の記録「バックアップをダウンロード」。</p>
-<h4 id="sec-50">API-22 GET <code>/api/admin/retention</code>（自動削除の設定）</h4>
+<h4 id="sec-51">API-22 GET <code>/api/admin/retention</code>（自動削除の設定）</h4>
 <p>応答 200: Retention。保存していなければ初期値（無効・24か月・対応済みとお断り・迷惑送信30日）です。</p>
-<h4 id="sec-51">API-23 PUT <code>/api/admin/retention</code>（自動削除の設定を保存する）</h4>
+<h4 id="sec-52">API-23 PUT <code>/api/admin/retention</code>（自動削除の設定を保存する）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1642,17 +1667,17 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 </tbody></table></div>
 <p>応答 200: Retention。操作の記録「自動削除の設定を変更」（「有効 / 24か月 / 迷惑送信 30日」の形）。</p>
-<h4 id="sec-52">API-24 POST <code>/api/admin/retention/run</code>（自動削除を今すぐ実行する）</h4>
+<h4 id="sec-53">API-24 POST <code>/api/admin/retention/run</code>（自動削除を今すぐ実行する）</h4>
 <p>本文: <code>{&quot;dry_run&quot;: 真偽}</code>（省略時 <code>true</code>）。<strong>保存済みの設定</strong>で対象を決めます。</p>
 <ul>
 <li><code>dry_run: true</code> … 件数を数えるだけ。</li>
 <li><code>dry_run: false</code> … 削除し（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 11章）、前回の実行（日時・件数）を保存して、操作の記録「古いお問い合わせを削除（手動）」。設定が「無効」でも実行します。</li>
 </ul>
 <p>応答 200: <code>{&quot;count&quot;: 件数}</code></p>
-<h3 id="sec-53">4.7 デザイン（色）</h3>
-<h4 id="sec-54">API-25 GET <code>/api/admin/theme</code>（テーマ色）</h4>
+<h3 id="sec-54">4.7 デザイン（色）</h3>
+<h4 id="sec-55">API-25 GET <code>/api/admin/theme</code>（テーマ色）</h4>
 <p>応答 200: <code>{&quot;primary_color&quot;: &quot;#1558c0&quot;, &quot;default_color&quot;: &quot;#1558c0&quot;}</code>（<code>default_color</code> は初期の色）</p>
-<h4 id="sec-55">API-26 PUT <code>/api/admin/theme</code>（テーマ色を変える）</h4>
+<h4 id="sec-56">API-26 PUT <code>/api/admin/theme</code>（テーマ色を変える）</h4>
 <p>本文: <code>{&quot;primary_color&quot;: 文字列}</code></p>
 <div class="table-wrap"><table>
 <thead>
@@ -1667,10 +1692,10 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 </tbody></table></div>
 <p>明るい色も保存できます（文字の色は画面側で調整します。<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 19章）。小文字にして保存します。応答は API-25 と同じ。操作の記録「テーマ色を変更」（色）。</p>
-<h3 id="sec-56">4.8 サイト内容・画像</h3>
-<h4 id="sec-57">API-27 GET <code>/api/admin/content</code>（サイト内容）</h4>
+<h3 id="sec-57">4.8 サイト内容・画像</h3>
+<h4 id="sec-58">API-27 GET <code>/api/admin/content</code>（サイト内容）</h4>
 <p>応答 200: <code>{&quot;content&quot;: SiteContent, &quot;customized&quot;: {&quot;business&quot;: 真偽, &quot;prices&quot;: 真偽, &quot;faq&quot;: 真偽, &quot;works&quot;: 真偽, &quot;other_works&quot;: 真偽, &quot;testimonials&quot;: 真偽}}</code>（<code>customized</code> は保存したことがあるか）</p>
-<h4 id="sec-58">API-28〜33 PUT <code>/api/admin/content/{項目}</code>（サイト内容を保存する）</h4>
+<h4 id="sec-59">API-28〜33 PUT <code>/api/admin/content/{項目}</code>（サイト内容を保存する）</h4>
 <p>項目ごとに、本文の全体で置き換えます。応答は API-27 と同じ。操作の記録「サイト内容を変更」（項目名）。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1718,9 +1743,9 @@ a:hover { text-decoration-thickness: 2px; }
 <td>50件まで（<code>body</code>「お客さまの声は50件以内にしてください。」）。<code>name</code> 1〜60・<code>text</code> 1〜1000・<code>date</code> 30まで・<code>published</code> 省略時 <code>true</code></td>
 </tr>
 </tbody></table></div>
-<h4 id="sec-59">API-34 DELETE <code>/api/admin/content/{section}</code>（サイト内容を初期値に戻す）</h4>
+<h4 id="sec-60">API-34 DELETE <code>/api/admin/content/{section}</code>（サイト内容を初期値に戻す）</h4>
 <p><code>section</code> は6つの項目のどれか（違えば 404「見つかりません。」）。保存した内容を消して初期値に戻します。応答は API-27 と同じ。操作の記録「サイト内容を初期値に戻す」（項目名）。</p>
-<h4 id="sec-60">API-35 POST <code>/api/admin/uploads</code>（画像をアップロードする）</h4>
+<h4 id="sec-61">API-35 POST <code>/api/admin/uploads</code>（画像をアップロードする）</h4>
 <p>本文: 画像ファイルそのもの（JSON ではない。<code>Content-Type</code> は画像の種類）</p>
 <p>処理:</p>
 <ol>
@@ -1731,10 +1756,10 @@ a:hover { text-decoration-thickness: 2px; }
 <li>操作の記録「画像をアップロード」（ファイル名）。</li>
 </ol>
 <p>応答 201: <code>{&quot;url&quot;: &quot;/uploads/{name}&quot;}</code>。サイト内容（制作実績）に保存するまでは、公開サイトには出ません。</p>
-<h3 id="sec-61">4.9 メール</h3>
-<h4 id="sec-62">API-36 GET <code>/api/admin/mail/settings</code>（メールの設定）</h4>
+<h3 id="sec-62">4.9 メール</h3>
+<h4 id="sec-63">API-36 GET <code>/api/admin/mail/settings</code>（メールの設定）</h4>
 <p>応答 200: MailSettings</p>
-<h4 id="sec-63">API-38 POST <code>/api/admin/mail/outlook/device-code</code>（Outlook のサインイン用コードを発行する）</h4>
+<h4 id="sec-64">API-38 POST <code>/api/admin/mail/outlook/device-code</code>（Outlook のサインイン用コードを発行する）</h4>
 <p>処理（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 5章）:</p>
 <ol>
 <li>Microsoft にサインイン用のコードの発行を依頼する。</li>
@@ -1742,7 +1767,7 @@ a:hover { text-decoration-thickness: 2px; }
 </ol>
 <p>応答 200: <code>{&quot;flow_id&quot;, &quot;user_code&quot;, &quot;verification_uri&quot;, &quot;expires_in&quot;（秒・既定900）, &quot;interval&quot;（秒・既定5）}</code></p>
 <p>400: <code>.env</code> の <code>MICROSOFT_CLIENT_ID</code> がない（「.env の MICROSOFT_CLIENT_ID が設定されていません。」）、Microsoft に接続できない、Microsoft がエラーを返した。</p>
-<h4 id="sec-64">API-39 POST <code>/api/admin/mail/outlook/poll</code>（Outlook のサインインが終わったか確認する）</h4>
+<h4 id="sec-65">API-39 POST <code>/api/admin/mail/outlook/poll</code>（Outlook のサインインが終わったか確認する）</h4>
 <p>本文: <code>{&quot;flow_id&quot;: 1〜100文字}</code></p>
 <div class="table-wrap"><table>
 <thead>
@@ -1772,9 +1797,9 @@ a:hover { text-decoration-thickness: 2px; }
 <td>400（理由）。<code>flow_id</code> を捨てる</td>
 </tr>
 </tbody></table></div>
-<h4 id="sec-65">API-40 POST <code>/api/admin/mail/outlook/logout</code>（Outlook のサインインを解除する）</h4>
+<h4 id="sec-66">API-40 POST <code>/api/admin/mail/outlook/logout</code>（Outlook のサインインを解除する）</h4>
 <p>トークンのファイル（<code>data/microsoft-oauth.json</code>）を削除します。応答 200: MailSettings。操作の記録「Outlook のサインインを解除」。</p>
-<h4 id="sec-66">API-42 PUT <code>/api/admin/mail/notifications</code>（新着通知・ログイン通知・自動返信の設定を保存する）</h4>
+<h4 id="sec-67">API-42 PUT <code>/api/admin/mail/notifications</code>（新着通知・ログイン通知・自動返信の設定を保存する）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1820,12 +1845,12 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 </tbody></table></div>
 <p>応答 200: MailSettings。操作の記録「通知・自動返信の設定を変更」。</p>
-<h4 id="sec-67">API-43 POST <code>/api/admin/mail/test</code>（テストメールを送る）</h4>
+<h4 id="sec-68">API-43 POST <code>/api/admin/mail/test</code>（テストメールを送る）</h4>
 <p>本文: <code>{&quot;to&quot;: メールアドレス}</code></p>
 <p>送信履歴に登録して（種類 <code>test</code>、件名「【{屋号}】テストメール」、本文「管理画面からのテストメールです。このメールが届いていれば、送信設定は正しく動いています。」）、その場で送ります。送れなければ 400（理由）。応答 200: <code>{&quot;ok&quot;: true}</code>。操作の記録「テストメールを送信」（宛先）。</p>
-<h4 id="sec-68">API-44 GET <code>/api/admin/mail/outbox</code>（送信履歴）</h4>
+<h4 id="sec-69">API-44 GET <code>/api/admin/mail/outbox</code>（送信履歴）</h4>
 <p><code>?page=</code> のページ分け（新しい順）。items は OutboxMail です（本文は返しません）。</p>
-<h4 id="sec-69">API-45 POST <code>/api/admin/mail/outbox/{id}/retry</code>（送れなかったメールを送り直す）</h4>
+<h4 id="sec-70">API-45 POST <code>/api/admin/mail/outbox/{id}/retry</code>（送れなかったメールを送り直す）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1850,7 +1875,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>200 <code>{&quot;ok&quot;: true}</code>。操作の記録「メールを送り直し」（「送信履歴 #{id}」）</td>
 </tr>
 </tbody></table></div>
-<h4 id="sec-70">API-46 DELETE <code>/api/admin/mail/outbox/{id}</code>（送信履歴の記録を削除する）</h4>
+<h4 id="sec-71">API-46 DELETE <code>/api/admin/mail/outbox/{id}</code>（送信履歴の記録を削除する）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1871,7 +1896,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>200 <code>{&quot;ok&quot;: true}</code>。操作の記録「送信履歴のメールを削除」（「#{id} {宛先}「{件名}」」）</td>
 </tr>
 </tbody></table></div>
-<h3 id="sec-71">4.10 返信テンプレート</h3>
+<h3 id="sec-72">4.10 返信テンプレート</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1912,7 +1937,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 </tbody></table></div>
 <p>追加・変更・削除は、操作の記録「返信テンプレートを追加 / 変更 / 削除」（名前）。</p>
-<h3 id="sec-72">4.11 迷惑送信（ブロックリスト）</h3>
+<h3 id="sec-73">4.11 迷惑送信（ブロックリスト）</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1971,8 +1996,8 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 </tbody></table></div>
 <p>追加・解除は、操作の記録「ブロックに追加 / ブロックを解除」（パターン）。</p>
-<h3 id="sec-73">4.12 見積書</h3>
-<h4 id="sec-74">本文（API-55・API-57 共通）</h4>
+<h3 id="sec-74">4.12 見積書</h3>
+<h4 id="sec-75">本文（API-55・API-57 共通）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2049,7 +2074,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>1〜50行。各行 <code>description</code> 1〜200・<code>quantity</code> 0より大きく100000以下・<code>unit</code> 10文字まで（省略時「式」）・<code>unit_price</code> 0〜100,000,000 の整数</td>
 </tr>
 </tbody></table></div>
-<h4 id="sec-75">API-54 GET <code>/api/admin/estimates</code>（見積書の一覧）</h4>
+<h4 id="sec-76">API-54 GET <code>/api/admin/estimates</code>（見積書の一覧）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2072,16 +2097,16 @@ a:hover { text-decoration-thickness: 2px; }
 </tbody></table></div>
 <p>並び順は発行日の新しい順（同じ日は ID の大きい順）。items は Estimate（<code>items</code> なし）です。</p>
 <p><strong>API-70 GET <code>/api/admin/estimates.csv</code>（見積書の CSV）</strong>: パラメータ <code>q</code>・<code>status</code> は API-54 と同じ（ページ分けなし・明細つき）。応答 200: <code>Content-Type: text/csv; charset=utf-8</code>、<code>Content-Disposition: attachment; filename=&quot;estimates_YYYYMMDD_HHMMSS.csv&quot;</code>（日時は日本時間）。中身は <a href="06_処理設計.html">06</a> 10章。操作の記録「見積書を CSV で出力」（{n} 件）。</p>
-<h4 id="sec-76">API-55 POST <code>/api/admin/estimates</code>（見積書を作成する）</h4>
+<h4 id="sec-77">API-55 POST <code>/api/admin/estimates</code>（見積書を作成する）</h4>
 <p>見積番号が空なら採番して保存します（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 13章）。応答 201: Estimate（<code>items</code> つき）。操作の記録「見積書を作成」（「{番号} {お客さま名} 様 {合計}円」）。お問い合わせにひもづけたときは、そのお問い合わせに記録「見積書 {番号} を作成（{合計}円）」を追加します。</p>
-<h4 id="sec-77">API-56 GET <code>/api/admin/estimates/{id}</code>（見積書の詳細）</h4>
+<h4 id="sec-78">API-56 GET <code>/api/admin/estimates/{id}</code>（見積書の詳細）</h4>
 <p>応答 200: Estimate（<code>items</code> と <code>payments</code> つき）。見つからないときは 404「見積書が見つかりません。」</p>
-<h4 id="sec-78">API-57 PUT <code>/api/admin/estimates/{id}</code>（見積書を変える）</h4>
+<h4 id="sec-79">API-57 PUT <code>/api/admin/estimates/{id}</code>（見積書を変える）</h4>
 <p>見積番号は <code>number</code> を入れたときだけ変えます（空なら今のまま）。明細はすべて入れ替えます。応答 200: API-56 と同じ。操作の記録「見積書を変更」（「{番号}（{状態}） {合計}円」。番号を変えたときは番号のあとに「（番号 {前の番号} から変更）」）。</p>
-<h4 id="sec-79">API-58 DELETE <code>/api/admin/estimates/{id}</code>（見積書を削除する）</h4>
+<h4 id="sec-80">API-58 DELETE <code>/api/admin/estimates/{id}</code>（見積書を削除する）</h4>
 <p>明細も削除します。入金の記録は残し、見積書とのひもづけだけを外します。応答 200 <code>{&quot;ok&quot;: true}</code>。操作の記録「見積書を削除」。</p>
-<h3 id="sec-80">4.13 入金・領収書</h3>
-<h4 id="sec-81">本文（API-60・API-62 共通）</h4>
+<h3 id="sec-81">4.13 入金・領収書</h3>
+<h4 id="sec-82">本文（API-60・API-62 共通）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2140,7 +2165,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>指定した見積書があること（なければ 422 <code>{&quot;estimate_id&quot;: &quot;見積書が見つかりません。&quot;}</code>）</td>
 </tr>
 </tbody></table></div>
-<h4 id="sec-82">API-59 GET <code>/api/admin/payments</code>（入金の一覧）</h4>
+<h4 id="sec-83">API-59 GET <code>/api/admin/payments</code>（入金の一覧）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2160,16 +2185,16 @@ a:hover { text-decoration-thickness: 2px; }
 <p>並び順は入金日の新しい順。応答はページ分けの形に <code>total_amount</code>（<strong>検索条件に合う入金すべての合計</strong>。ページに関係なく計算）を加えたものです。</p>
 <p><strong>API-71 GET <code>/api/admin/payments.csv</code>（入金の CSV）</strong>: パラメータ <code>q</code> は API-59 と同じ（ページ分けなし）。応答 200: <code>Content-Type: text/csv; charset=utf-8</code>、<code>Content-Disposition: attachment; filename=&quot;payments_YYYYMMDD_HHMMSS.csv&quot;</code>（日時は日本時間）。中身は <a href="06_処理設計.html">06</a> 10章。操作の記録「入金の記録を CSV で出力」（{n} 件）。</p>
 <p><strong>API-72 GET <code>/api/admin/next-numbers</code>（次に付く番号）</strong>: 応答 200 <code>{&quot;estimate&quot;: &quot;2026-1111-002-1530&quot;, &quot;receipt&quot;: &quot;2026-1111-002-1530&quot;}</code>。いま作ったら自動で付く見積番号・領収書番号です（<a href="06_処理設計.html">06</a> 13章）。見積書の作成画面（A-06）と入金の記録（A-08）の入力欄の初期値に使います。番号は取っておかないので、保存までにほかの記録が作られると、保存時に重なりの 422 になることがあります。</p>
-<h4 id="sec-83">API-60 POST <code>/api/admin/payments</code>（入金を記録する）</h4>
+<h4 id="sec-84">API-60 POST <code>/api/admin/payments</code>（入金を記録する）</h4>
 <p>領収書番号が空なら採番して保存します（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 14章）。応答 201: Payment。操作の記録「入金を記録」（「{番号} {お客さま名} 様 {金額}円」）。</p>
-<h4 id="sec-84">API-61 GET <code>/api/admin/payments/{id}</code>（入金の詳細）</h4>
+<h4 id="sec-85">API-61 GET <code>/api/admin/payments/{id}</code>（入金の詳細）</h4>
 <p>応答 200: Payment。見つからないときは 404「入金の記録が見つかりません。」</p>
-<h4 id="sec-85">API-62 PUT <code>/api/admin/payments/{id}</code>（入金の記録を変える）</h4>
+<h4 id="sec-86">API-62 PUT <code>/api/admin/payments/{id}</code>（入金の記録を変える）</h4>
 <p>領収書番号は <code>receipt_number</code> を入れたときだけ変えます（空なら今のまま）。応答 200: Payment。操作の記録「入金の記録を変更」（番号を変えたときは「（番号 {前の番号} から変更）」つき）。</p>
-<h4 id="sec-86">API-63 DELETE <code>/api/admin/payments/{id}</code>（入金の記録を削除する）</h4>
+<h4 id="sec-87">API-63 DELETE <code>/api/admin/payments/{id}</code>（入金の記録を削除する）</h4>
 <p>応答 200 <code>{&quot;ok&quot;: true}</code>。操作の記録「入金の記録を削除」。</p>
-<h3 id="sec-87">4.14 おまかせ管理プラン</h3>
-<h4 id="sec-88">本文（API-65・API-67 共通）</h4>
+<h3 id="sec-88">4.14 おまかせ管理プラン</h3>
+<h4 id="sec-89">本文（API-65・API-67 共通）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2240,7 +2265,7 @@ a:hover { text-decoration-thickness: 2px; }
 <td>指定したお問い合わせがあること</td>
 </tr>
 </tbody></table></div>
-<h4 id="sec-89">API-64 GET <code>/api/admin/contracts</code>（おまかせ管理プランの一覧）</h4>
+<h4 id="sec-90">API-64 GET <code>/api/admin/contracts</code>（おまかせ管理プランの一覧）</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2259,11 +2284,11 @@ a:hover { text-decoration-thickness: 2px; }
 </tbody></table></div>
 <p>ページ分けはしません。並び順は開始日の新しい順。</p>
 <p>応答 200: <code>{&quot;items&quot;: Contract の配列, &quot;monthly_revenue&quot;: 終了していない・開始済みの契約の月額の合計, &quot;counts&quot;: {&quot;active&quot;: n, &quot;cancel_requested&quot;: n, &quot;ended&quot;: n}}</code>（<code>monthly_revenue</code> と <code>counts</code> は絞り込みに関係なく全体で計算）</p>
-<h4 id="sec-90">API-65 POST <code>/api/admin/contracts</code>（おまかせ管理プランを登録する）</h4>
+<h4 id="sec-91">API-65 POST <code>/api/admin/contracts</code>（おまかせ管理プランを登録する）</h4>
 <p>応答 201: Contract。操作の記録「おまかせ管理プランを登録」（「{お客さま名} 様 {サイト名} 月額{金額}円」）。お問い合わせにひもづけたときは、そのお問い合わせに記録「おまかせ管理プラン「{サイト名}」を登録」を追加します。</p>
-<h4 id="sec-91">API-66 GET <code>/api/admin/contracts/{id}</code>・API-67 PUT（詳細・変更）・API-69 DELETE（削除）</h4>
+<h4 id="sec-92">API-66 GET <code>/api/admin/contracts/{id}</code>・API-67 PUT（詳細・変更）・API-69 DELETE（削除）</h4>
 <p>見つからないときは 404「おまかせ管理プランが見つかりません。」。変更・削除は操作の記録「おまかせ管理プランを変更 / おまかせ管理プランを削除」。</p>
-<h4 id="sec-92">API-68 POST <code>/api/admin/contracts/{id}/cancel</code>（解約の申し出を登録する）</h4>
+<h4 id="sec-93">API-68 POST <code>/api/admin/contracts/{id}/cancel</code>（解約の申し出を登録する）</h4>
 <p>本文: <code>{&quot;requested_on&quot;?: 日付}</code>（省略時は今日・日本時間）</p>
 <p>申し出日を保存し、終了日を<strong>申し出日の翌月末</strong>にします（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 15章）。応答 200: Contract。操作の記録「おまかせ管理プランの解約申し出を登録」（「{お客さま名} 様 {サイト名}（{終了日} で終了）」）。</p>
 

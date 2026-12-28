@@ -14,11 +14,12 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from .. import audit, dashboard, mailer, maintenance, outlook, schemas, settings_store, uploads
+from .. import analytics, audit, dashboard, mailer, maintenance, outlook, schemas, settings_store, uploads
 from ..db import JST, paginate, utc_now_iso
 from ..deps import (
     OUTLOOK,
     PER_PAGE,
+    SITE_VISITORS,
     STATUS_VALUES,
     UPLOAD_DIR,
     ApiError,
@@ -42,6 +43,14 @@ def _page_result(rows: list[Any], total: int, page: int) -> dict[str, Any]:
 @router.get("/dashboard", summary="ダッシュボードの集計")
 def get_dashboard(conn: sqlite3.Connection = Depends(get_conn)) -> dict[str, Any]:
     return dashboard.summary(conn, STATUS_VALUES)
+
+
+@router.get("/visitors", summary="公開サイトを見た人の累計（アナリティクスから読み取る）")
+def get_visitors() -> dict[str, Any]:
+    try:
+        return {"count": SITE_VISITORS.count(), "since": analytics.START_DATE}
+    except analytics.AnalyticsError as exc:
+        raise ApiError(400, str(exc)) from None
 
 
 @router.get("/login-history", summary="ログイン履歴")

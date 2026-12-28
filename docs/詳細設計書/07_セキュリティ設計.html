@@ -528,6 +528,11 @@ a:hover { text-decoration-thickness: 2px; }
 <td>秘密の値ではない（クライアントシークレットを使わない公開クライアント）が、<code>.env</code> で管理する</td>
 </tr>
 <tr>
+<td>アナリティクスを読み取る鍵（<code>GA_SERVICE_ACCOUNT_KEY</code>）</td>
+<td><code>.env</code>（Heroku では Config Vars）</td>
+<td>git 管理外。アナリティクスの閲覧だけができる権限にする。画面・エラーのメッセージには、鍵の中身を出さない</td>
+</tr>
+<tr>
 <td>データベース</td>
 <td><code>data/app.db</code></td>
 <td>git 管理外</td>
@@ -568,6 +573,10 @@ a:hover { text-decoration-thickness: 2px; }
 <tr>
 <td>アクセス解析</td>
 <td>手元の確認と管理画面では計測しない。お名前などの個人を特定する情報は送らない</td>
+</tr>
+<tr>
+<td>公開サイトを見た人の累計</td>
+<td>アナリティクスから読み取るのは人数だけ（<a href="06_%E5%87%A6%E7%90%86%E8%A8%AD%E8%A8%88.html">06</a> 16.1）</td>
 </tr>
 </tbody></table></div>
 <h2 id="sec-14">13. 記録</h2>

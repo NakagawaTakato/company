@@ -931,6 +931,19 @@
   font-size: 12px;
 }
 
+/* 公開サイトを見た人（いちばん上の、横いっぱいの枠） */
+.tile--wide {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 16px;
+}
+
+.tile--wide .tile__sub {
+  grid-column: 1 / -1;
+}
+
 .chart__plot {
   position: relative;
 }
