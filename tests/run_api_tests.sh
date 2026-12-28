@@ -43,6 +43,10 @@ export MICROSOFT_LOGIN_URL="http://127.0.0.1:$FAKE_MICROSOFT_PORT"
 export MICROSOFT_GRAPH_URL="http://127.0.0.1:$FAKE_MICROSOFT_PORT"
 export MAIL_FROM_ADDRESS="owner@example.com"
 export MAIL_FROM_NAME="AI Nova テスト"
+# アナリティクスの読み取りも、テスト用の偽の Google サーバー（api_test.py が起動）に向けます（本物にはつなぎません）
+FAKE_GOOGLE_PORT=18997
+export GA_PROPERTY_ID="123456789"
+export GOOGLE_ANALYTICS_URL="http://127.0.0.1:$FAKE_GOOGLE_PORT"
 FIRST_PASSWORD="test-password-123"
 CHANGED_PASSWORD="changed-password-456"
 RESET_PASSWORD="reset-password-789"
@@ -66,16 +70,31 @@ start_server() {
   bt_die "サーバーが時間内に起動しませんでした。"
 }
 
+# 偽の Google サーバーで使う、テスト用のサービス アカウントの鍵を作ります（毎回新しく作り、保存しません）
+make_google_key() {
+  "$BT_VENV_PYTHON" - "$GOOGLE_ANALYTICS_URL" <<'PYTHON'
+import json, sys
+from cryptography.hazmat.primitives import serialization as s
+from cryptography.hazmat.primitives.asymmetric import rsa
+key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+pem = key.private_bytes(s.Encoding.PEM, s.PrivateFormat.PKCS8, s.NoEncryption()).decode()
+print(json.dumps({"client_email": "test@example.iam.gserviceaccount.com", "private_key": pem, "token_uri": sys.argv[1] + "/token"}))
+PYTHON
+}
+
 api_test() {
   "$BT_VENV_PYTHON" "$ROOT/tests/api_test.py" --base-url "$URL" --email "$ADMIN_EMAIL" "$@"
 }
 
 bt_log "=== FastAPI のバックエンドをテストします ==="
 bt_ensure_python_venv
+GA_SERVICE_ACCOUNT_KEY="$(make_google_key)"
+export GA_SERVICE_ACCOUNT_KEY
 FAILED=0
 
 start_server "$FIRST_PASSWORD"
-api_test --password "$FIRST_PASSWORD" --new-password "$CHANGED_PASSWORD" --fake-microsoft-port "$FAKE_MICROSOFT_PORT" || FAILED=1
+api_test --password "$FIRST_PASSWORD" --new-password "$CHANGED_PASSWORD" --fake-microsoft-port "$FAKE_MICROSOFT_PORT" \
+  --fake-google-port "$FAKE_GOOGLE_PORT" || FAILED=1
 stop_server
 
 bt_log "=== 再起動しても、管理画面で変えたパスワードが残るか ==="

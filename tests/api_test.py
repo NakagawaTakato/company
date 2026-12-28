@@ -17,6 +17,7 @@ import email.policy
 import http.cookiejar
 import io
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -28,6 +29,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 PASSED = 0
@@ -156,6 +158,45 @@ class FakeMicrosoft:
         return False
 
 
+class FakeGoogle:
+    """Google のサインイン（サービス アカウント）と、アナリティクスの Data API をまねる、テスト用のサーバー。"""
+
+    SIGNED_IN = (200, {"access_token": "ga-token", "expires_in": 3600})
+
+    def __init__(self, port: int) -> None:
+        self.token_answer: tuple[int, dict[str, Any]] = self.SIGNED_IN
+        self.answer: tuple[int, dict[str, Any]] = (200, {})
+        self.claims: list[dict[str, Any]] = []
+        self.reports: list[tuple[str, dict[str, Any]]] = []
+        fake = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args: Any) -> None:
+                return
+
+            def do_POST(self) -> None:  # noqa: N802
+                raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                if self.path == "/token":
+                    claims = urllib.parse.parse_qs(raw.decode())["assertion"][0].split(".")[1]
+                    fake.claims.append(json.loads(base64.urlsafe_b64decode(claims + "=" * (-len(claims) % 4))))
+                    code, body = fake.token_answer
+                elif self.headers.get("Authorization") == "Bearer ga-token":
+                    fake.reports.append((self.path, json.loads(raw)))
+                    code, body = fake.answer
+                else:
+                    code, body = 401, {}
+                data = json.dumps(body).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+        self.server.daemon_threads = True
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+
 VALID_CONTACT = {
     "topics": ["python_react_fastapi"],
     "name": "テスト 太郎",
@@ -255,6 +296,7 @@ def test_public(c: Client) -> None:
         ("GET", "/api/admin/inquiries/1"),
         ("PATCH", "/api/admin/inquiries/1"),
         ("GET", "/api/admin/dashboard"),
+        ("GET", "/api/admin/visitors"),
         ("PUT", "/api/admin/theme"),
         ("GET", "/api/admin/estimates"),
         ("GET", "/api/admin/estimates.csv"),
@@ -803,6 +845,85 @@ def test_billing(c: Client, tid: int) -> None:
     check("見積書を削除", status == 200 and c.json("GET", f"/api/admin/estimates/{eid}")[0] == 404, body)
 
 
+# ------------------------------------------------------------------ 公開サイトを見た人の累計（アナリティクス）
+
+def test_visitors(c: Client, google: FakeGoogle) -> None:
+    print("[公開サイトを見た人の累計]")
+
+    def people(count: int) -> tuple[int, dict[str, Any]]:
+        return 200, {"rows": [{"metricValues": [{"value": str(count)}]}], "rowCount": 1}
+
+    def denied(**extra: Any) -> tuple[int, dict[str, Any]]:
+        return 403, {"error": {"code": 403, "message": "denied", "status": "PERMISSION_DENIED", **extra}}
+
+    def visitors() -> tuple[int, Any]:
+        return c.json("GET", "/api/admin/visitors")
+
+    google.answer = denied(details=[{"reason": "SERVICE_DISABLED"}])
+    status, body = visitors()
+    check("Data API が有効でなければ、そのことを知らせる", status == 400 and "有効になっていません" in body["message"], (status, body))
+    google.answer = denied()
+    status, body = visitors()
+    check("見る権限がなければ、そのことを知らせる", status == 400 and "権限がありません" in body["message"], (status, body))
+
+    google.answer = people(42)
+    status, body = visitors()
+    check("計測を始めた日からの累計を返す", status == 200 and body == {"count": 42, "since": "2026-12-22"}, (status, body))
+    check(
+        "Google には、12/22 から今日までの合計ユーザー数だけを聞く",
+        google.reports[-1] == (
+            "/v1beta/properties/123456789:runReport",
+            {"dateRanges": [{"startDate": "2026-12-22", "endDate": "today"}], "metrics": [{"name": "totalUsers"}]},
+        ),
+        google.reports[-1],
+    )
+    check(
+        "読み取りだけの権限でサインインする",
+        google.claims[-1].get("scope") == "https://www.googleapis.com/auth/analytics.readonly"
+        and google.claims[-1].get("iss") == "test@example.iam.gserviceaccount.com",
+        google.claims[-1],
+    )
+    asked = len(google.reports)
+    google.answer = people(43)
+    status, body = visitors()
+    check("10分以内は、Google に聞き直さない", body.get("count") == 42 and len(google.reports) == asked, (body, len(google.reports)))
+
+    # 設定の間違いと時間切れは、API と同じ部品（backend/app/analytics.py）をここで動かして確かめます
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+    from app import analytics
+
+    key = os.environ["GA_SERVICE_ACCOUNT_KEY"]
+
+    def result(property_id: str, service_account_key: str) -> str:
+        try:
+            return f"{analytics.SiteVisitors(property_id, service_account_key).count()} 人"
+        except analytics.AnalyticsError as exc:
+            return str(exc)
+
+    check("設定がなければ、設定がまだだと知らせる", "設定がまだ" in result("", ""), result("", ""))
+    check("測定 ID（G- で始まる）を入れたら、違いを知らせる", "測定 ID" in result("G-TEST123", key), result("G-TEST123", key))
+    text = result("123456789", key[:-20])
+    check("途中で切れた鍵は、中身を出さずに知らせる", "読み取れませんでした" in text and "PRIVATE" not in text, text)
+    google.token_answer = (400, {"error": "invalid_grant", "error_description": "Invalid JWT Signature."})
+    text = result("123456789", key)
+    check("使えない鍵なら、サインインできなかったと知らせる", "サインインできませんでした" in text and "invalid_grant" in text, text)
+    google.token_answer = FakeGoogle.SIGNED_IN
+    google.answer = (500, {"error": {"code": 500, "message": "Internal error"}})
+    text = result("123456789", key)
+    check("Google 側のエラーは、番号と理由を出す", "500 Internal error" in text, text)
+
+    analytics.CACHE_SECONDS = 0
+    again = analytics.SiteVisitors("123456789", key)
+    google.answer = (200, {"rowCount": 0})  # 見た人がまだいなければ、rows は付かない
+    check("まだ誰も見ていなければ0人", again.count() == 0)
+    google.answer = people(5)
+    check("時間がたったら読み取り直す", again.count() == 5)
+    google.server.shutdown()
+    google.server.server_close()
+    text = result("123456789", key)
+    check("つながらなければ、そのことを知らせる", "接続できませんでした" in text, text)
+
+
 # ------------------------------------------------------------------ データ管理・履歴・アカウント
 
 def test_data_and_logs(c: Client) -> None:
@@ -949,6 +1070,7 @@ def main() -> int:
     parser.add_argument("--new-password", default="changed-password-456")
     parser.add_argument("--check-login", action="store_true", help="ログインできるかだけ確認する")
     parser.add_argument("--fake-microsoft-port", type=int, default=0, help="Outlook 送信のテスト用に偽の Microsoft サーバーを立てるポート")
+    parser.add_argument("--fake-google-port", type=int, default=0, help="アナリティクスの読み取りのテスト用に偽の Google サーバーを立てるポート")
     parser.add_argument("--login-limit-db", default="", help="ログインの試行回数の制限だけを確かめる（サーバーのデータベースのパス）")
     args = parser.parse_args()
 
@@ -973,6 +1095,8 @@ def main() -> int:
     test_csv(c)
     test_theme_and_content(c)
     test_billing(c, tid)
+    if args.fake_google_port:
+        test_visitors(c, FakeGoogle(args.fake_google_port))
     test_data_and_logs(c)
     test_account(c, args.email, args.password, args.new_password)
 

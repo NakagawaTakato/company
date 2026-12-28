@@ -52,6 +52,9 @@ class Settings:
     microsoft_tenant: str
     mail_from_address: str
     mail_from_name: str
+    # 公開サイトを見た人の累計を、アナリティクスから読み取る設定（analytics.py）
+    ga_property_id: str
+    ga_service_account_key: str
 
 
 def env(key: str, default: str = "") -> str:
@@ -89,4 +92,6 @@ def load_settings() -> Settings:
         microsoft_tenant=get("MICROSOFT_TENANT", "consumers").strip() or "consumers",
         mail_from_address=get("MAIL_FROM_ADDRESS").strip(),
         mail_from_name=get("MAIL_FROM_NAME").strip(),
+        ga_property_id=get("GA_PROPERTY_ID").strip(),
+        ga_service_account_key=get("GA_SERVICE_ACCOUNT_KEY").strip(),
     )

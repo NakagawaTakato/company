@@ -158,7 +158,7 @@ a:hover { text-decoration-thickness: 2px; }
 </thead>
 <tbody><tr>
 <td><code>.env</code></td>
-<td>API の設定（管理者・DB・CORS・Cookie・Outlook）</td>
+<td>API の設定（管理者・DB・CORS・Cookie・Outlook・アナリティクス）</td>
 <td>管理しない（パスワードを含む）</td>
 </tr>
 <tr>
@@ -257,6 +257,16 @@ a:hover { text-decoration-thickness: 2px; }
 <td>空</td>
 <td>Outlook で送るときの差出人名。空なら屋号</td>
 </tr>
+<tr>
+<td><code>GA_PROPERTY_ID</code></td>
+<td>空</td>
+<td>アナリティクスのプロパティ ID（数字だけ。<code>VITE_GA_ID</code> の測定 ID とは別のもの）。公開サイトを見た人の累計を読み取るのに使う（13章）</td>
+</tr>
+<tr>
+<td><code>GA_SERVICE_ACCOUNT_KEY</code></td>
+<td>空</td>
+<td>アナリティクスを読み取るための、サービス アカウントの鍵（JSON ファイルの中身）。<code>.env</code> には1行にして書く。Heroku の Config Vars には、そのまま貼り付けてよい（13章）</td>
+</tr>
 </tbody></table></div>
 <p>書き方: <code>項目=値</code> を1行に1つ。<code>#</code> で始まる行はコメント。値は <code>&quot;</code> か <code>&#39;</code> で囲んでもよい。文字コードは UTF-8（BOM があってもよい）。</p>
 <h2 id="sec-4">3. <code>frontend/.env.fastapi</code>（画面の設定）</h2>
@@ -325,6 +335,10 @@ a:hover { text-decoration-thickness: 2px; }
 <tr>
 <td><code>MICROSOFT_LOGIN_URL</code> / <code>MICROSOFT_GRAPH_URL</code></td>
 <td>Microsoft の接続先（テストで偽のサーバーに向ける）</td>
+</tr>
+<tr>
+<td><code>GOOGLE_ANALYTICS_URL</code></td>
+<td>アナリティクスの Data API の接続先（テストで偽のサーバーに向ける）</td>
 </tr>
 <tr>
 <td><code>WATCHFILES_FORCE_POLLING</code></td>
@@ -402,6 +416,11 @@ a:hover { text-decoration-thickness: 2px; }
 <td>有効時間より短くする</td>
 </tr>
 <tr>
+<td>公開サイトを見た人の累計を、いつから数えるか</td>
+<td><code>backend/app/analytics.py</code> の <code>START_DATE</code>（初期値 2026-12-22）</td>
+<td>アナリティクスで計測を始めた日にする。画面の「2026年12月22日からの合計」の表示も一緒に変わる</td>
+</tr>
+<tr>
 <td>自動返信の本文の初期値</td>
 <td><code>backend/app/settings_store.py</code> の <code>DEFAULT_AUTO_REPLY_BODY</code></td>
 <td>管理画面で保存した本文には影響しない。今の本文を変えるときは A-13 の通知・自動返信で直す</td>
@@ -466,13 +485,17 @@ a:hover { text-decoration-thickness: 2px; }
 <td>偽の Microsoft サーバー（ポート 18999。<code>api_test.py</code> が起動する）に送る。本物には送らない</td>
 </tr>
 <tr>
+<td>アナリティクス</td>
+<td>偽の Google サーバー（ポート 18997。<code>api_test.py</code> が起動する）から読み取る。本物にはつながない</td>
+</tr>
+<tr>
 <td>回数の上限</td>
 <td>お問い合わせは 1000件まで（何度も送るため）</td>
 </tr>
 </tbody></table></div>
 <p>API を3回起動して確かめます。</p>
 <ol>
-<li>全体のテスト: 公開サイトの API、ログイン、お問い合わせ（一覧・検索・詳細・メモ）、ページ分け、迷惑送信と削除、メール（送信設定・通知・テンプレート）、Outlook（サインイン・トークンの更新・テスト送信・ログイン通知・新着通知・自動返信・返信・送信履歴の送り直しと削除）、CSV、テーマ色とサイト内容、見積書・入金・おまかせ管理プラン、データ管理と履歴、アカウント（パスワードの変更・ログアウト）</li>
+<li>全体のテスト: 公開サイトの API、ログイン、お問い合わせ（一覧・検索・詳細・メモ）、ページ分け、迷惑送信と削除、メール（送信設定・通知・テンプレート）、Outlook（サインイン・トークンの更新・テスト送信・ログイン通知・新着通知・自動返信・返信・送信履歴の送り直しと削除）、CSV、テーマ色とサイト内容、見積書・入金・おまかせ管理プラン、公開サイトを見た人の累計、データ管理と履歴、アカウント（パスワードの変更・ログアウト）</li>
 <li><code>.env</code> を変えずに再起動して、管理画面で変えたパスワードが残るか</li>
 <li><code>.env</code> のパスワードを変えて再起動して、その値にリセットされるか</li>
 </ol>
@@ -518,7 +541,7 @@ a:hover { text-decoration-thickness: 2px; }
 </tr>
 <tr>
 <td>Heroku の場合</td>
-<td><code>git push heroku main</code> で、<code>package.json</code> の <code>heroku-postbuild</code> が画面をビルドし（<code>VITE_API_BASE_URL</code> は空＝同じドメインの API を呼ぶ）、<code>Procfile</code> で API を起動する。設定は <code>.env</code> ではなく <code>heroku config:set</code> で登録し、<code>SERVE_FRONTEND=true</code> にする。画面と API が同じドメインになるので、<code>FRONTEND_ORIGINS</code> は公開 URL だけでよい。<strong>Heroku はファイルを保存し続けられない</strong>ため、<code>data</code> フォルダの内容は再起動のたびに消える（09 課題一覧 No.13）</td>
+<td><code>git push heroku main</code> で、<code>package.json</code> の <code>heroku-postbuild</code> が画面をビルドし（<code>VITE_API_BASE_URL</code> は空＝同じドメインの API を呼ぶ）、<code>Procfile</code> で API を起動する（<code>--workers 1</code> で1プロセスに固定。付けないと、Heroku が自動で設定する <code>WEB_CONCURRENCY</code> の数だけプロセスが動く）。設定は <code>.env</code> ではなく <code>heroku config:set</code> で登録し、<code>SERVE_FRONTEND=true</code> にする。画面と API が同じドメインになるので、<code>FRONTEND_ORIGINS</code> は公開 URL だけでよい。<strong>Heroku はファイルを保存し続けられない</strong>ため、<code>data</code> フォルダの内容は再起動のたびに消える（09 課題一覧 No.13）</td>
 </tr>
 </tbody></table></div>
 <h3 id="sec-12">8.3 公開したあとに管理画面で行う設定</h3>
@@ -566,7 +589,7 @@ a:hover { text-decoration-thickness: 2px; }
 </thead>
 <tbody><tr>
 <td>API は1プロセスで動かす</td>
-<td>お問い合わせの回数のカウントと、Outlook のサインインの途中の情報を、プロセスのメモリに持つため。ワーカーを増やすと、サインインの確認が別のプロセスに届いて「有効期限が切れました」になり、お問い合わせの回数の制限もプロセスごとになる。自動削除の定期処理もプロセスごとに動く</td>
+<td>お問い合わせの回数のカウントと、Outlook のサインインの途中の情報を、プロセスのメモリに持つため。ワーカーを増やすと、サインインの確認が別のプロセスに届いて「有効期限が切れました」になり、お問い合わせの回数の制限もプロセスごとになる。自動削除の定期処理もプロセスごとに動く。空のデータベースで複数のプロセスが同時に起動すると、表の作成がぶつかって起動に失敗することもある</td>
 </tr>
 <tr>
 <td>リバースプロキシの後ろで動かすとき</td>
@@ -697,7 +720,27 @@ a:hover { text-decoration-thickness: 2px; }
 <td>本番で <code>/contact</code> などを直接開くと 404</td>
 <td>静的ファイルの配信で、存在しない URL に <code>index.html</code> を返す設定がない（8.2）</td>
 </tr>
+<tr>
+<td>ダッシュボードの「公開サイトを見た人（累計）」が「−」になる</td>
+<td>枠の中に出ているメッセージのとおりに直して、画面を開き直す（設定のしかたは13章）</td>
+</tr>
 </tbody></table></div>
+<h2 id="sec-18">13. 公開サイトを見た人の累計を出す設定（アナリティクス）</h2>
+<p>ダッシュボードの「公開サイトを見た人（累計）」は、アナリティクスを読み取るための鍵を登録すると表示されます。作業は最初の1回だけです。</p>
+<ol>
+<li><strong>API を有効にする</strong>: <a href="https://console.cloud.google.com/">Google Cloud</a> に、アナリティクスと同じ Google アカウントでログインし、プロジェクトを1つ作る（名前は何でもよい）。「API とサービス」→「ライブラリ」で「Google Analytics Data API」を探し、「有効にする」を押す。</li>
+<li><strong>サービス アカウントを作る</strong>: 「IAM と管理」→「サービス アカウント」→「サービス アカウントを作成」。名前だけ入れ、ロール（権限）は選ばずに完了する。できたメールアドレス（<code>〜.iam.gserviceaccount.com</code>）を控える。</li>
+<li><strong>鍵を作る</strong>: 作ったサービス アカウントを開き、「鍵（キー）」のタブ →「鍵を追加」→「新しい鍵を作成」→「JSON」→「作成」。JSON ファイルがダウンロードされる（同じ鍵は、あとからダウンロードし直せない）。</li>
+<li><strong>アナリティクスを見る権限を付ける</strong>: <a href="https://analytics.google.com/">アナリティクス</a> の「管理」→ プロパティの「アクセス管理」→「+」→「ユーザーを追加」。2 のメールアドレスを入れ、「閲覧者」を選んで「追加」を押す。</li>
+<li><strong>プロパティ ID を控える</strong>: アナリティクスの「管理」→「プロパティの詳細（プロパティ設定）」に出ている、数字だけの ID。</li>
+<li><strong>登録する</strong>: Heroku のアプリの「Settings」→「Config Vars」に、<code>GA_PROPERTY_ID</code>（5 の数字）と <code>GA_SERVICE_ACCOUNT_KEY</code>（3 の JSON ファイルをメモ帳で開き、中身をすべて貼り付ける）を登録する。登録すると、アプリは自動で再起動する。</li>
+<li><strong>確かめる</strong>: 管理画面のダッシュボードを開き、人数が出れば完了。ダウンロードした JSON ファイルは削除する。</li>
+</ol>
+<ul>
+<li>鍵はパスワードと同じ扱いにする。プロジェクトのフォルダ（GitHub に公開している）には置かない。</li>
+<li>3 で鍵を作れないときは、会社などの組織の Google アカウントで、鍵の作成が止められている。個人の Google アカウントでプロジェクトを作り、4 でそのサービス アカウントを追加する。</li>
+<li>手元（<code>run_backend.sh</code>）でも表示したいときは、<code>.env</code> に同じ2つを書く。鍵は1行にする（JSON の改行を消しても、そのまま使える）。</li>
+</ul>
 
 <p class="doc-footer">このページは <code>docs/詳細設計書/08_設定と運用.md</code> から作りました（2026-10-30）。内容を直すときは md を直して、HTML を作り直してください。</p>
 </main>

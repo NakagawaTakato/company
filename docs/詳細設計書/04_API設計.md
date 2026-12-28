@@ -167,6 +167,7 @@
 | API-70 | GET | `/api/admin/estimates.csv` | 見積書の CSV | 必要 |
 | API-71 | GET | `/api/admin/payments.csv` | 入金の CSV | 必要 |
 | API-72 | GET | `/api/admin/next-numbers` | 次に自動で付く見積番号・領収書番号 | 必要 |
+| API-73 | GET | `/api/admin/visitors` | 公開サイトを見た人の累計 | 必要 |
 
 ## 3. 共通のデータの形
 
@@ -482,6 +483,15 @@ Cookie があれば、そのセッションを削除します。応答 200 `{"ok
 #### API-19 GET `/api/admin/login-history`（ログイン履歴）・API-20 GET `/api/admin/audit-logs`（操作の記録）
 
 `?page=` のページ分け（新しい順）。items は LoginRecord / AuditRecord です。
+
+#### API-73 GET `/api/admin/visitors`（公開サイトを見た人の累計）
+
+| 項目 | 内容（数え方は [06](06_処理設計.md) 16.1） |
+| --- | --- |
+| count | `since` の日から今日までに、公開サイトを一度でも見た人の数 |
+| since | アナリティクスで計測を始めた日（`2026-12-22`） |
+
+読み取れなければ 400。message に理由（設定がまだ・鍵が使えない・見る権限がない・Google につながらないなど）が入ります。
 
 ### 4.6 データ管理
 

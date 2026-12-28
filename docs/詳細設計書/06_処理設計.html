@@ -1257,7 +1257,53 @@ Mozilla/5.0 (...)   ← User-Agent を1行にして300文字まで。なけれ�
 <td>成功したログインを新しい順に並べて2番目（1番目は今回のログイン）</td>
 </tr>
 </tbody></table></div>
-<h2 id="sec-45">17. 画像のアップロード（API-35・<code>uploads.py</code>）</h2>
+<h3 id="sec-45">16.1 公開サイトを見た人の累計（<code>analytics.py</code>・API-73）</h3>
+<p>公開サイトの閲覧は、Google Analytics 4 が記録しています（20章）。その記録から、計測を始めた日から今日までに一度でも見た人の数を、Data API で読み取ります。公開サイトの画面には、数えるための処理を足していません。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人数</td>
+<td>アナリティクスの「合計ユーザー数」（Data API の <code>runReport</code> の <code>totalUsers</code>）。期間は 2026-12-22（<code>START_DATE</code>）から今日まで</td>
+</tr>
+<tr>
+<td>リアルタイムとの違い</td>
+<td>アナリティクスの「リアルタイム」に出るのは直近の人だけ。ここでは期間を指定するので、前に見た人も数に残る</td>
+</tr>
+<tr>
+<td>同じ人の見分け方</td>
+<td>アナリティクスがブラウザに保存する Cookie。同じブラウザなら、何度見ても1人。別の端末・別のブラウザで見たときや、Cookie を消したあとは、別の人として数える</td>
+</tr>
+<tr>
+<td>数に入るもの・入らないもの</td>
+<td>管理者が自分で公開サイトを見た分も入る。計測を止める機能（広告ブロックなど）を使う人と、20章の条件で計測しないものは入らない。アナリティクスの人数は推定値なので、少しずれることがある</td>
+</tr>
+<tr>
+<td>反映までの時間</td>
+<td>数時間〜1日ほど（Google の説明では、24〜48時間かかることもある）</td>
+</tr>
+<tr>
+<td>読み取りの回数</td>
+<td>読み取った人数を API のメモリに10分間（<code>CACHE_SECONDS</code>）置き、その間は Google に聞き直さない。読み取れなかったときは置かず、次に開いたときに読み取り直す</td>
+</tr>
+<tr>
+<td>記録の場所</td>
+<td>アナリティクス。DB には保存しないので、API を再起動しても累計は減らない。Google の説明では、データ保持の設定（2か月・14か月）が影響するのは、データ探索とファネルのレポートだけ</td>
+</tr>
+<tr>
+<td>サインイン</td>
+<td>サービス アカウントの鍵（<code>GA_SERVICE_ACCOUNT_KEY</code>）で、読み取りだけの権限（<code>analytics.readonly</code>）を使う。用意のしかたは <a href="08_%E8%A8%AD%E5%AE%9A%E3%81%A8%E9%81%8B%E7%94%A8.html">08</a> 13章</td>
+</tr>
+<tr>
+<td>読み取れないとき</td>
+<td>理由ごとに、次にすることが分かる文を返す（設定がまだ・プロパティ ID の形・鍵を読み取れない・サインインできない・API が有効でない・見る権限がない・つながらない）</td>
+</tr>
+</tbody></table></div>
+<h2 id="sec-46">17. 画像のアップロード（API-35・<code>uploads.py</code>）</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1302,7 +1348,7 @@ Mozilla/5.0 (...)   ← User-Agent を1行にして300文字まで。なけれ�
 <td>自動では削除しない</td>
 </tr>
 </tbody></table></div>
-<h2 id="sec-46">18. サイト内容とテーマ色の保存</h2>
+<h2 id="sec-47">18. サイト内容とテーマ色の保存</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1327,8 +1373,8 @@ Mozilla/5.0 (...)   ← User-Agent を1行にして300文字まで。なけれ�
 <td>API を読み込めるまでは <code>shared/site_defaults.json</code> の値。テーマ色は前回の色（<a href="02_%E7%94%BB%E9%9D%A2%E8%A8%AD%E8%A8%88_%E5%85%AC%E9%96%8B%E3%82%B5%E3%82%A4%E3%83%88.html">02</a> 3.1）</td>
 </tr>
 </tbody></table></div>
-<h2 id="sec-47">19. テーマ色の計算（画面・<code>lib/theme.ts</code>）</h2>
-<h3 id="sec-48">19.1 白い文字とのコントラスト比</h3>
+<h2 id="sec-48">19. テーマ色の計算（画面・<code>lib/theme.ts</code>）</h2>
+<h3 id="sec-49">19.1 白い文字とのコントラスト比</h3>
 <p>WCAG の計算方法です。</p>
 <ol>
 <li>R・G・B をそれぞれ 0〜1 にする（÷255）。</li>
@@ -1337,9 +1383,9 @@ Mozilla/5.0 (...)   ← User-Agent を1行にして300文字まで。なけれ�
 <li>白とのコントラスト比 = 1.05 ÷ (L + 0.05)</li>
 </ol>
 <p>4.5 以上なら「濃いめの色」（白い文字が読みやすい・WCAG 2.1 の AA の基準）、4.5 未満なら「明るめの色」とします（<code>isLightColor</code>）。どちらの色も保存できます。</p>
-<h3 id="sec-49">19.2 読みやすい濃さに調整</h3>
+<h3 id="sec-50">19.2 読みやすい濃さに調整</h3>
 <p>コントラスト比が 4.5 になるまで、黒を6%ずつ混ぜます（最大40回）。明るめの色のとき、白い背景の上の文字・アクセントに使う色（下の「読める色」）を作るのに使います。</p>
-<h3 id="sec-50">19.3 CSS 変数</h3>
+<h3 id="sec-51">19.3 CSS 変数</h3>
 <p>テーマ色から、次の CSS 変数を作って公開サイトの枠に設定します。「白 n%」は白に n% 近づけた色、「黒 n%」は黒に n% 近づけた色です。テーマ色が初期の青のときは設定せず、<code>base.css</code> の元の色を使います。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1446,9 +1492,9 @@ Mozilla/5.0 (...)   ← User-Agent を1行にして300文字まで。なけれ�
 <td>白 35% / <code>#33415c</code> / <code>#14213d</code></td>
 </tr>
 </tbody></table></div>
-<h3 id="sec-51">19.4 ファビコンとアドレスバーの色</h3>
+<h3 id="sec-52">19.4 ファビコンとアドレスバーの色</h3>
 <p>ファビコンはロゴと同じ画像（<code>public/logo-mark.png</code>）にします（テーマ色では変わりません）。<code>meta[name=&quot;theme-color&quot;]</code> もテーマ色にします。管理画面では初期の青にします。</p>
-<h2 id="sec-52">20. アクセス解析（画面・<code>lib/analytics.ts</code>）</h2>
+<h2 id="sec-53">20. アクセス解析（画面・<code>lib/analytics.ts</code>）</h2>
 <p>次の条件をすべて満たすときだけ、Google Analytics 4（gtag.js）を読み込みます。</p>
 <ol>
 <li><code>frontend/.env.fastapi</code> の <code>VITE_GA_ID</code> に測定 ID がある</li>
@@ -1456,8 +1502,8 @@ Mozilla/5.0 (...)   ← User-Agent を1行にして300文字まで。なけれ�
 <li>ホスト名が <code>localhost</code>・<code>127.0.0.1</code> でない</li>
 <li>最初に開いた URL が <code>/admin</code> で始まらない</li>
 </ol>
-<p>ページの移動（画面の切り替え）は、GA4 の拡張計測機能（ブラウザの履歴の変化）で計測します。測定 ID があるときは、「個人情報の取扱い」にアクセス解析の説明を出します（<a href="02_%E7%94%BB%E9%9D%A2%E8%A8%AD%E8%A8%88_%E5%85%AC%E9%96%8B%E3%82%B5%E3%82%A4%E3%83%88.html">02</a> 4.2）。</p>
-<h2 id="sec-53">21. 操作の記録（<code>audit.py</code>）</h2>
+<p>ページの移動（画面の切り替え）は、GA4 の拡張計測機能（ブラウザの履歴の変化）で計測します。見た人の累計は、API が読み取って管理画面のダッシュボードに出します（16.1）。測定 ID があるときは、「個人情報の取扱い」にアクセス解析の説明を出します（<a href="02_%E7%94%BB%E9%9D%A2%E8%A8%AD%E8%A8%88_%E5%85%AC%E9%96%8B%E3%82%B5%E3%82%A4%E3%83%88.html">02</a> 4.2）。</p>
+<h2 id="sec-54">21. 操作の記録（<code>audit.py</code>）</h2>
 <p>管理画面での操作を <code>audit_logs</code> に残し、A-15 で確認できます。内容は1000文字で切ります。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1584,7 +1630,7 @@ Mozilla/5.0 (...)   ← User-Agent を1行にして300文字まで。なけれ�
 </tr>
 </tbody></table></div>
 <p>ログイン・ログアウトは操作の記録に入れず、ログインはログイン履歴（<code>login_history</code>）に残します。</p>
-<h2 id="sec-54">22. 画面の API の呼び出し（<code>api/client.ts</code>）</h2>
+<h2 id="sec-55">22. 画面の API の呼び出し（<code>api/client.ts</code>）</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>

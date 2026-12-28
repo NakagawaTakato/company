@@ -176,6 +176,9 @@ export type Dashboard = {
   previous_login: { ip: string; created_at: string } | null
 }
 
+/** 公開サイトを見た人の累計（since の日から今日までに、一度でも見た人の数） */
+export type Visitors = { count: number; since: string }
+
 export type EstimateItem = { description: string; quantity: number; unit: string; unit_price: number; amount?: number }
 
 export type EstimateInput = {
@@ -301,6 +304,7 @@ export const api = {
 
   // ダッシュボード・履歴
   dashboard: () => request<Dashboard>('GET', `${admin}/dashboard`),
+  visitors: () => request<Visitors>('GET', `${admin}/visitors`),
   loginHistory: (page: number) => request<Paged<LoginRecord>>('GET', `${admin}/login-history${query({ page })}`),
   auditLogs: (page: number) => request<Paged<AuditRecord>>('GET', `${admin}/audit-logs${query({ page })}`),
 

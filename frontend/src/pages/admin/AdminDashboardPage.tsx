@@ -3,10 +3,12 @@ import { Link } from 'react-router'
 import { api } from '../../api/client'
 import { MonthlyChart } from '../../components/admin/MonthlyChart'
 import { Card, Empty, Notice, PageHeader, useLoader } from '../../components/admin/ui'
-import { formatDateTime, yen } from '../../lib/format'
+import { formatDateTime, formatJpDate, yen } from '../../lib/format'
 import { usePageTitle } from '../../lib/usePageTitle'
 
-function Tile({ label, value, sub, to }: { label: string; value: string; sub?: string; to?: string }) {
+type TileProps = { label: string; value: string; sub?: string; to?: string; wide?: boolean }
+
+function Tile({ label, value, sub, to, wide }: TileProps) {
   const body = (
     <>
       <span className="tile__label">{label}</span>
@@ -19,7 +21,24 @@ function Tile({ label, value, sub, to }: { label: string; value: string; sub?: s
       {body}
     </Link>
   ) : (
-    <div className="tile">{body}</div>
+    <div className={`tile${wide ? ' tile--wide' : ''}`}>{body}</div>
+  )
+}
+
+/** 公開サイトを見た人の累計。アナリティクスから読み取るので、ほかの集計を待たせないように別に読み込みます。 */
+function VisitorsTile() {
+  const { data, error } = useLoader(() => api.visitors(), [])
+  return (
+    <Tile
+      wide
+      label="公開サイトを見た人（累計）"
+      value={data ? `${data.count.toLocaleString('ja-JP')} 人` : '−'}
+      sub={
+        data
+          ? `${formatJpDate(data.since)}からの合計（同じ人が何度見ても1人）。新しく見た人が入るまで、数時間〜1日ほどかかります。`
+          : error || '読み込み中…'
+      }
+    />
   )
 }
 
@@ -48,6 +67,7 @@ export function AdminDashboardPage() {
       )}
 
       <div className="tiles">
+        <VisitorsTile />
         <Tile label="未対応のお問い合わせ" value={`${data.counts.new ?? 0} 件`} sub="一覧で確認する" to="/admin/inquiries?status=new" />
         <Tile label="今月のお問い合わせ" value={`${data.this_month} 件`} sub={diffText} />
         <Tile
